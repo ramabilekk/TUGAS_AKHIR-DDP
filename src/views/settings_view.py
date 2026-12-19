@@ -21,7 +21,7 @@ def render_settings(user: dict) -> None:
         with st.form("profile_form"):
             new_name = st.text_input("Nama Lengkap", value=user["full_name"])
             new_email = st.text_input("Email", value=user.get("email", ""))
-            new_theme = st.selectbox("Tema Antarmuka", ["dark", "light"], index=0 if user.get("theme", "dark") == "dark" else 1, format_func=lambda t: "🌙 Gelap (Deep Liquid Abyss)" if t == "dark" else "☀️ Terang (Glacial Mist)")
+            new_theme = st.selectbox("Tema Antarmuka", ["dark", "light"], index=0 if user.get("theme", "dark") == "dark" else 1, format_func=lambda t: "🌙 Tema Gelap" if t == "dark" else "☀️ Tema Terang")
             curr_keys = list(CURRENCIES.keys())
             cur_code = user.get("currency", "IDR")
             new_curr = st.selectbox("Mata Uang", curr_keys, index=curr_keys.index(cur_code) if cur_code in curr_keys else 0, format_func=lambda c: CURRENCIES[c].display_name)

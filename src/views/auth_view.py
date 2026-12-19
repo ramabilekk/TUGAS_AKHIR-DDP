@@ -14,8 +14,8 @@ def render_auth_screen() -> None:
             """
             <div class="sp-auth-brand">
                 <div class="sp-auth-logo">💎</div>
-                <h1 style="margin:0;font-weight:800;letter-spacing:-0.02em;">SakuPintar <span style="font-size:0.55em;opacity:0.75;">v3.0</span></h1>
-                <p style="opacity:0.78;margin-top:6px;">
+                <h1 style="margin:0;font-weight:800;letter-spacing:-0.02em;">SakuPintar</h1>
+                <p style="opacity:0.82;margin-top:6px;">
                     Pengelola Keuangan Pribadi · Anggaran Otomatis · Asisten Pintar Offline
                 </p>
             </div>
@@ -27,8 +27,8 @@ def render_auth_screen() -> None:
 
         with tab_login:
             with st.form("login_form", clear_on_submit=False):
-                username = st.text_input("Username", placeholder="contoh: rama_dev")
-                password = st.text_input("Kata Sandi", type="password", placeholder="Minimal 6 karakter")
+                username = st.text_input("Username")
+                password = st.text_input("Kata Sandi", type="password")
                 submitted = st.form_submit_button("Masuk", type="primary", width="stretch")
                 if submitted:
                     ok, msg, user = auth.authenticate_user(username, password)
@@ -41,11 +41,11 @@ def render_auth_screen() -> None:
 
         with tab_register:
             with st.form("register_form", clear_on_submit=False):
-                reg_name = st.text_input("Nama Lengkap", placeholder="contoh: Rama Saputra")
-                reg_user = st.text_input("Username", placeholder="huruf/angka tanpa spasi, mis. rama24")
-                reg_email = st.text_input("Email (Opsional)", placeholder="rama@email.com")
-                reg_pass = st.text_input("Kata Sandi", type="password", placeholder="Minimal 6 karakter")
-                reg_confirm = st.text_input("Konfirmasi Kata Sandi", type="password", placeholder="Ulangi kata sandi")
+                reg_name = st.text_input("Nama Lengkap")
+                reg_user = st.text_input("Username")
+                reg_email = st.text_input("Email (Opsional)")
+                reg_pass = st.text_input("Kata Sandi", type="password")
+                reg_confirm = st.text_input("Konfirmasi Kata Sandi", type="password")
                 reg_submit = st.form_submit_button("Buat Akun & Masuk", type="primary", width="stretch")
                 if reg_submit:
                     ok, msg, user = auth.register_user(reg_user, reg_name, reg_email, reg_pass, reg_confirm)

@@ -302,7 +302,7 @@ def export_monthly_pdf(
 
     # Header Banner (SakuPintar Emerald)
     draw_rect(cmds, 36, page_h - 92, page_w - 72, 58, (0.039, 0.529, 0.416))
-    draw_text(cmds, 50, page_h - 60, f"SakuPintar v3.0 — Rekap Laporan Bulanan ({month_key})", size=14, bold=True, rgb=(1, 1, 1))
+    draw_text(cmds, 50, page_h - 60, f"SakuPintar — Rekap Laporan Bulanan ({month_key})", size=14, bold=True, rgb=(1, 1, 1))
     draw_text(cmds, 50, page_h - 78, f"Pemilik: {user_name}   |   Mata Uang: {currency_code}   |   Dicetak: {date.today().isoformat()}", size=9, bold=False, rgb=(0.88, 0.98, 0.95))
     y = page_h - 116
 
@@ -402,7 +402,7 @@ def export_monthly_pdf(
 
     page_ids: List[int] = []
     for p_idx, p_cmds in enumerate(pages_cmds, start=1):
-        draw_text(p_cmds, 36, 26, f"SakuPintar v3.0 — Laporan Keuangan Pribadi (Halaman {p_idx}/{len(pages_cmds)})", size=8, rgb=(0.4, 0.48, 0.52))
+        draw_text(p_cmds, 36, 26, f"SakuPintar — Laporan Keuangan Pribadi (Halaman {p_idx}/{len(pages_cmds)})", size=8, rgb=(0.4, 0.48, 0.52))
         stream = "\n".join(p_cmds).encode("latin-1", errors="replace")
         content_id = add_obj(b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream")
         page_body = (

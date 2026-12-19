@@ -21,7 +21,7 @@ from src.views.settings_view import render_settings
 
 
 st.set_page_config(
-    page_title="SakuPintar v3.0 — Pengelola Keuangan Pribadi",
+    page_title="SakuPintar — Pengelola Keuangan Pribadi",
     page_icon="💎",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -66,13 +66,13 @@ def main() -> None:
         st.markdown(
             f"""
             <div style="display:flex;align-items:center;gap:12px;padding:6px 4px 12px 4px;">
-                <div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#0A876A,#0284C7);
+                <div style="width:44px;height:44px;border-radius:12px;background:#522C5D;border:1px solid #845162;
                             display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;">
                     💎
                 </div>
                 <div>
-                    <div style="font-weight:800;font-size:1.08rem;line-height:1.15;">SakuPintar <span style="font-size:0.75rem;opacity:0.7;">v3.0</span></div>
-                    <div style="font-size:0.78rem;opacity:0.78;">Halo, <strong>{user['full_name']}</strong></div>
+                    <div style="font-weight:800;font-size:1.08rem;line-height:1.15;">SakuPintar</div>
+                    <div style="font-size:0.78rem;opacity:0.82;">Halo, <strong>{user['full_name']}</strong></div>
                 </div>
             </div>
             """,

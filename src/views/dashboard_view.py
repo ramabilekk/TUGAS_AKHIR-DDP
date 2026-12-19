@@ -82,8 +82,8 @@ def render_dashboard(user: dict, month_key: str) -> None:
                     <div class="sp-hero-sub" style="margin-top:8px;">Terpakai {pct_used}% dari {html.escape(fmt(insight.total_budget))}{html.escape(rollover_badge)}</div>
                 </div>
             </div>
-            <div class="sp-prog-track" style="background:rgba(255,255,255,0.18);">
-                <div class="sp-prog-fill" style="width:{pct_used}%;background:linear-gradient(90deg,#2DD4BF,#38BDF8);"></div>
+            <div class="sp-prog-track" style="background:rgba(255,227,216,0.18);">
+                <div class="sp-prog-fill" style="width:{pct_used}%;background:#E3B6B1;"></div>
             </div>
         </div>
         """,

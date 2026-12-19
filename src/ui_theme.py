@@ -1,4 +1,4 @@
-"""Liquid Glass (Glassmorphism) theme & UI components faithfully inspired by SakuPintar v3.0."""
+"""Clean flat theme & UI components using the Plum-Rose-Cream palette (#150016 to #FFE3D8)."""
 
 from __future__ import annotations
 
@@ -9,56 +9,62 @@ import streamlit as st
 
 
 def get_palette(theme: str = "dark") -> Dict[str, str]:
+    """Return color tokens derived from #150016, #29104A, #522C5D, #845162, #E3B6B1, #FFE3D8."""
     if theme == "light":
         return {
-            "bg": "#EAF2F5",
-            "surface": "rgba(255, 255, 255, 0.78)",
+            "bg": "#FFF6F2",
+            "surface": "#FFFFFF",
             "surface_solid": "#FFFFFF",
-            "sidebar_bg": "rgba(244, 249, 251, 0.92)",
-            "border": "rgba(180, 208, 218, 0.72)",
-            "text": "#0D1D22",
-            "muted": "#4B646B",
-            "primary": "#0A876A",
-            "secondary": "#0284C7",
+            "sidebar_bg": "#FFE3D8",
+            "input_bg": "#FFFFFF",
+            "border": "#E3B6B1",
+            "text": "#150016",
+            "muted": "#522C5D",
+            "primary": "#522C5D",
+            "secondary": "#845162",
             "tertiary": "#B76E14",
-            "danger": "#E04848",
-            "safe": "#0E9F77",
-            "hero_grad": "linear-gradient(135deg, #0C2324 0%, #0A5A4A 52%, #0369A1 100%)",
-            "mesh": (
-                "radial-gradient(circle at 12% 14%, rgba(45, 212, 191, 0.22), transparent 40%),"
-                "radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.20), transparent 42%),"
-                "radial-gradient(circle at 50% 92%, rgba(129, 140, 248, 0.14), transparent 45%)"
-            ),
+            "danger": "#C83E4D",
+            "safe": "#2E7D5B",
+            "hero_bg": "#29104A",
+            "hero_border": "#522C5D",
+            "hero_text": "#FFE3D8",
+            "hero_sub": "#E3B6B1",
+            "btn_primary_bg": "#522C5D",
+            "btn_primary_hover": "#845162",
+            "btn_primary_text": "#FFE3D8",
             "plotly_template": "plotly_white",
-            "plotly_text": "#0D1D22",
-            "plotly_grid": "rgba(13, 29, 34, 0.08)",
+            "plotly_text": "#150016",
+            "plotly_grid": "rgba(82, 44, 93, 0.12)",
         }
     return {
-        "bg": "#050A14",
-        "surface": "rgba(15, 25, 43, 0.74)",
-        "surface_solid": "#0F192B",
-        "sidebar_bg": "rgba(10, 17, 32, 0.92)",
-        "border": "rgba(148, 168, 194, 0.20)",
-        "text": "#F8FAFC",
-        "muted": "#94A8C2",
-        "primary": "#34D399",
-        "secondary": "#38BDF8",
-        "tertiary": "#FBBF24",
-        "danger": "#F87171",
-        "safe": "#34D399",
-        "hero_grad": "linear-gradient(135deg, #081C24 0%, #0D3B3E 50%, #0C2D48 100%)",
-        "mesh": (
-            "radial-gradient(circle at 10% 12%, rgba(16, 185, 129, 0.20), transparent 40%),"
-            "radial-gradient(circle at 88% 15%, rgba(14, 165, 233, 0.19), transparent 42%),"
-            "radial-gradient(circle at 52% 94%, rgba(99, 102, 241, 0.15), transparent 44%)"
-        ),
+        "bg": "#150016",
+        "surface": "#29104A",
+        "surface_solid": "#29104A",
+        "sidebar_bg": "#1F0A36",
+        "input_bg": "#1E0930",
+        "border": "#522C5D",
+        "text": "#FFE3D8",
+        "muted": "#E3B6B1",
+        "primary": "#E3B6B1",
+        "secondary": "#C58C97",
+        "tertiary": "#FFE3D8",
+        "danger": "#F07178",
+        "safe": "#7AD3A8",
+        "hero_bg": "#29104A",
+        "hero_border": "#845162",
+        "hero_text": "#FFE3D8",
+        "hero_sub": "#E3B6B1",
+        "btn_primary_bg": "#845162",
+        "btn_primary_hover": "#522C5D",
+        "btn_primary_text": "#FFE3D8",
         "plotly_template": "plotly_dark",
-        "plotly_text": "#F8FAFC",
-        "plotly_grid": "rgba(248, 250, 252, 0.09)",
+        "plotly_text": "#FFE3D8",
+        "plotly_grid": "rgba(227, 182, 177, 0.14)",
     }
 
 
 def inject_liquid_glass_css(theme: str = "dark") -> None:
+    """Inject clean solid CSS styling using the selected theme palette (no glassmorphism)."""
     p = get_palette(theme)
     st.markdown(
         f"""
@@ -72,15 +78,15 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
 
         .stApp {{
             background-color: {p['bg']};
-            background-image: {p['mesh']};
-            background-attachment: fixed;
             color: {p['text']};
         }}
 
+        header[data-testid="stHeader"] {{
+            background-color: {p['bg']} !important;
+        }}
+
         section[data-testid="stSidebar"] {{
-            background: {p['sidebar_bg']} !important;
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            background-color: {p['sidebar_bg']} !important;
             border-right: 1px solid {p['border']};
         }}
 
@@ -88,37 +94,31 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             color: {p['text']};
         }}
 
-        /* Liquid Glass Hero Vault Card */
+        /* Hero Card */
         .sp-hero {{
-            background: {p['hero_grad']};
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 22px;
+            background-color: {p['hero_bg']};
+            border: 1px solid {p['hero_border']};
+            border-radius: 16px;
             padding: 24px 28px;
-            color: #F8FAFC !important;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            color: {p['hero_text']} !important;
             margin-bottom: 18px;
-            position: relative;
-            overflow: hidden;
         }}
-        .sp-hero * {{ color: #F8FAFC !important; }}
-        .sp-hero-sub {{ color: rgba(226, 244, 240, 0.84) !important; font-size: 0.9rem; font-weight: 500; }}
+        .sp-hero * {{ color: {p['hero_text']} !important; }}
+        .sp-hero-sub {{ color: {p['hero_sub']} !important; font-size: 0.9rem; font-weight: 500; }}
         .sp-hero-amount {{
             font-family: 'JetBrains Mono', monospace;
-            font-size: 2.15rem;
+            font-size: 2.1rem;
             font-weight: 700;
             letter-spacing: -0.02em;
             margin: 6px 0 10px 0;
         }}
 
-        /* Glass Surface Card */
+        /* Solid Surface Card */
         .sp-card {{
-            background: {p['surface']};
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            background-color: {p['surface']};
             border: 1px solid {p['border']};
-            border-radius: 18px;
+            border-radius: 14px;
             padding: 18px 20px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             margin-bottom: 14px;
         }}
         .sp-kpi-label {{
@@ -150,23 +150,22 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             font-weight: 700;
             letter-spacing: 0.04em;
         }}
-        .sp-pill-safe {{ background: rgba(16, 185, 129, 0.22); color: #34D399 !important; border: 1px solid rgba(52, 211, 153, 0.45); }}
-        .sp-pill-caution {{ background: rgba(245, 158, 11, 0.22); color: #FBBF24 !important; border: 1px solid rgba(251, 191, 36, 0.45); }}
-        .sp-pill-over {{ background: rgba(239, 68, 68, 0.22); color: #F87171 !important; border: 1px solid rgba(248, 113, 113, 0.45); }}
+        .sp-pill-safe {{ background: rgba(122, 211, 168, 0.16); color: #7AD3A8 !important; border: 1px solid #7AD3A8; }}
+        .sp-pill-caution {{ background: rgba(255, 227, 216, 0.16); color: #FFE3D8 !important; border: 1px solid #E3B6B1; }}
+        .sp-pill-over {{ background: rgba(240, 113, 120, 0.18); color: #F07178 !important; border: 1px solid #F07178; }}
 
         /* Progress Bar */
         .sp-prog-track {{
             width: 100%;
             height: 9px;
             border-radius: 999px;
-            background: rgba(148, 163, 184, 0.20);
+            background: rgba(132, 81, 98, 0.28);
             overflow: hidden;
             margin-top: 8px;
         }}
         .sp-prog-fill {{
             height: 100%;
             border-radius: 999px;
-            transition: width 0.35s ease;
         }}
 
         /* Tag chip */
@@ -177,47 +176,79 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             border-radius: 999px;
             font-size: 0.75rem;
             font-weight: 600;
-            background: rgba(56, 189, 248, 0.16);
-            color: {p['secondary']};
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(132, 81, 98, 0.22);
+            color: {p['primary']};
+            border: 1px solid {p['border']};
         }}
 
-        /* Buttons polish */
-        div.stButton > button {{
-            border-radius: 12px;
+        /* Forms & Inputs */
+        div[data-testid="stForm"] {{
+            background-color: {p['surface']};
+            border: 1px solid {p['border']};
+            border-radius: 14px;
+            padding: 20px;
+        }}
+        div[data-baseweb="input"] > div,
+        div[data-baseweb="select"] > div {{
+            background-color: {p['input_bg']} !important;
+            border-color: {p['border']} !important;
+            color: {p['text']} !important;
+        }}
+        div[data-baseweb="input"] input {{
+            color: {p['text']} !important;
+        }}
+
+        /* Tabs */
+        button[data-baseweb="tab"] {{
+            color: {p['muted']} !important;
+            font-weight: 600;
+        }}
+        button[data-baseweb="tab"][aria-selected="true"] {{
+            color: {p['text']} !important;
+            border-bottom-color: {p['btn_primary_bg']} !important;
+        }}
+
+        /* Buttons */
+        div.stButton > button,
+        div[data-testid="stFormSubmitButton"] > button {{
+            border-radius: 10px;
             font-weight: 600;
             border: 1px solid {p['border']};
-            transition: transform 0.12s ease, box-shadow 0.15s ease;
+            background-color: {p['surface']};
+            color: {p['text']};
         }}
-        div.stButton > button:hover {{
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(10, 135, 106, 0.20);
+        div.stButton > button[kind="primary"],
+        div[data-testid="stFormSubmitButton"] > button[kind="primary"],
+        div[data-testid="stFormSubmitButton"] > button[data-testid="stBaseButton-primaryFormSubmit"] {{
+            background-color: {p['btn_primary_bg']} !important;
+            color: {p['btn_primary_text']} !important;
+            border: 1px solid {p['btn_primary_bg']} !important;
         }}
-        div.stButton > button[kind="primary"] {{
-            background: linear-gradient(135deg, #0A876A 0%, #0284C7 100%);
-            color: #FFFFFF !important;
-            border: none;
+        div.stButton > button[kind="primary"]:hover,
+        div[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover,
+        div[data-testid="stFormSubmitButton"] > button[data-testid="stBaseButton-primaryFormSubmit"]:hover {{
+            background-color: {p['btn_primary_hover']} !important;
+            border-color: {p['border']} !important;
         }}
 
         /* Auth Container */
         .sp-auth-brand {{
             text-align: center;
-            padding: 22px 12px 10px 12px;
+            padding: 20px 12px 10px 12px;
         }}
         .sp-auth-logo {{
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 64px;
-            height: 64px;
-            border-radius: 20px;
-            background: linear-gradient(135deg, #0A876A, #0284C7);
-            font-size: 2rem;
-            box-shadow: 0 12px 30px rgba(10, 135, 106, 0.38);
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background-color: #522C5D;
+            border: 1px solid #845162;
+            font-size: 1.9rem;
             margin-bottom: 10px;
         }}
 
-        /* Hide default Streamlit footer */
         footer {{ visibility: hidden; }}
         </style>
         """,
