@@ -427,8 +427,8 @@ def render_savings_and_wallets(user: dict, month_key: str) -> None:
                 name="Kekayaan Bersih",
                 mode="lines+markers",
                 fill="tozeroy",
-                fillcolor="rgba(52, 211, 153, 0.16)",
-                line=dict(color=palette["primary"], width=3.5),
+                fillcolor="rgba(124, 92, 250, 0.16)",
+                line=dict(color=palette["primary"], width=3, shape="spline"),
             )
         )
         fig_nw.update_layout(legend=dict(orientation="h", y=1.12))

@@ -66,7 +66,7 @@ def main() -> None:
         st.markdown(
             f"""
             <div style="display:flex;align-items:center;gap:12px;padding:6px 4px 12px 4px;">
-                <div style="width:44px;height:44px;border-radius:12px;background:#522C5D;border:1px solid #845162;
+                <div style="width:44px;height:44px;border-radius:12px;background:#7C5CFA;color:#FFFFFF;
                             display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;">
                     💎
                 </div>

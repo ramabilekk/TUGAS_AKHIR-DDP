@@ -82,8 +82,8 @@ def render_dashboard(user: dict, month_key: str) -> None:
                     <div class="sp-hero-sub" style="margin-top:8px;">Terpakai {pct_used}% dari {html.escape(fmt(insight.total_budget))}{html.escape(rollover_badge)}</div>
                 </div>
             </div>
-            <div class="sp-prog-track" style="background:rgba(255,227,216,0.18);">
-                <div class="sp-prog-fill" style="width:{pct_used}%;background:#E3B6B1;"></div>
+            <div class="sp-prog-track">
+                <div class="sp-prog-fill" style="width:{pct_used}%;background:#7C5CFA;"></div>
             </div>
         </div>
         """,
@@ -242,7 +242,9 @@ def render_dashboard(user: dict, month_key: str) -> None:
                 y=df_tr["Anggaran"],
                 name="Anggaran",
                 mode="lines+markers",
-                line=dict(color=palette["secondary"], width=2, dash="dash"),
+                fill="tozeroy",
+                fillcolor="rgba(77, 166, 255, 0.14)",
+                line=dict(color=palette["secondary"], width=2.5, shape="spline"),
             )
         )
         fig_tr.add_trace(
@@ -252,8 +254,8 @@ def render_dashboard(user: dict, month_key: str) -> None:
                 name="Pengeluaran",
                 mode="lines+markers",
                 fill="tozeroy",
-                fillcolor="rgba(52, 211, 153, 0.14)",
-                line=dict(color=palette["primary"], width=3),
+                fillcolor="rgba(124, 92, 250, 0.18)",
+                line=dict(color=palette["primary"], width=2.8, shape="spline"),
             )
         )
         apply_plotly_theme(fig_tr, theme, height=275)

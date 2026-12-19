@@ -1,4 +1,4 @@
-"""Clean flat theme & UI components using the Plum-Rose-Cream palette (#150016 to #FFE3D8)."""
+"""Clean Light & Dark UI theme inspired by the CUBIC dashboard palette."""
 
 from __future__ import annotations
 
@@ -9,62 +9,82 @@ import streamlit as st
 
 
 def get_palette(theme: str = "dark") -> Dict[str, str]:
-    """Return color tokens derived from #150016, #29104A, #522C5D, #845162, #E3B6B1, #FFE3D8."""
+    """Return Light & Dark color tokens matching the CUBIC dashboard aesthetic."""
     if theme == "light":
         return {
-            "bg": "#FFF6F2",
+            "bg": "#F5F6FA",
             "surface": "#FFFFFF",
             "surface_solid": "#FFFFFF",
-            "sidebar_bg": "#FFE3D8",
+            "sidebar_bg": "#FFFFFF",
             "input_bg": "#FFFFFF",
-            "border": "#E3B6B1",
-            "text": "#150016",
-            "muted": "#522C5D",
-            "primary": "#522C5D",
-            "secondary": "#845162",
-            "tertiary": "#B76E14",
-            "danger": "#C83E4D",
-            "safe": "#2E7D5B",
-            "hero_bg": "#29104A",
-            "hero_border": "#522C5D",
-            "hero_text": "#FFE3D8",
-            "hero_sub": "#E3B6B1",
-            "btn_primary_bg": "#522C5D",
-            "btn_primary_hover": "#845162",
-            "btn_primary_text": "#FFE3D8",
+            "border": "#E8EBF2",
+            "shadow": "0 2px 10px rgba(17, 24, 39, 0.04)",
+            "text": "#181A24",
+            "muted": "#6B7280",
+            "primary": "#7C5CFA",
+            "secondary": "#4DA6FF",
+            "tertiary": "#F5B749",
+            "danger": "#F16063",
+            "safe": "#34C77B",
+            "pill_safe_bg": "rgba(52, 199, 123, 0.14)",
+            "pill_safe_text": "#199E59",
+            "pill_caution_bg": "rgba(245, 183, 73, 0.16)",
+            "pill_caution_text": "#B7791F",
+            "pill_over_bg": "rgba(241, 96, 99, 0.14)",
+            "pill_over_text": "#D64545",
+            "hero_bg": "#FFFFFF",
+            "hero_border": "#E8EBF2",
+            "hero_text": "#181A24",
+            "hero_sub": "#6B7280",
+            "nav_active_bg": "#F1ECFE",
+            "btn_bg": "#FFFFFF",
+            "btn_hover_bg": "#F5F6FA",
+            "btn_primary_bg": "#7C5CFA",
+            "btn_primary_hover": "#6946F5",
+            "btn_primary_text": "#FFFFFF",
             "plotly_template": "plotly_white",
-            "plotly_text": "#150016",
-            "plotly_grid": "rgba(82, 44, 93, 0.12)",
+            "plotly_text": "#181A24",
+            "plotly_grid": "rgba(24, 26, 36, 0.07)",
         }
     return {
-        "bg": "#150016",
-        "surface": "#29104A",
-        "surface_solid": "#29104A",
-        "sidebar_bg": "#1F0A36",
-        "input_bg": "#1E0930",
-        "border": "#522C5D",
-        "text": "#FFE3D8",
-        "muted": "#E3B6B1",
-        "primary": "#E3B6B1",
-        "secondary": "#C58C97",
-        "tertiary": "#FFE3D8",
-        "danger": "#F07178",
-        "safe": "#7AD3A8",
-        "hero_bg": "#29104A",
-        "hero_border": "#845162",
-        "hero_text": "#FFE3D8",
-        "hero_sub": "#E3B6B1",
-        "btn_primary_bg": "#845162",
-        "btn_primary_hover": "#522C5D",
-        "btn_primary_text": "#FFE3D8",
+        "bg": "#111218",
+        "surface": "#1A1C24",
+        "surface_solid": "#1A1C24",
+        "sidebar_bg": "#171921",
+        "input_bg": "#232632",
+        "border": "#272A36",
+        "shadow": "0 2px 12px rgba(0, 0, 0, 0.25)",
+        "text": "#F4F5F8",
+        "muted": "#8F95A8",
+        "primary": "#7C5CFA",
+        "secondary": "#4DA6FF",
+        "tertiary": "#F5B749",
+        "danger": "#F16063",
+        "safe": "#34C77B",
+        "pill_safe_bg": "rgba(52, 199, 123, 0.16)",
+        "pill_safe_text": "#4ADE80",
+        "pill_caution_bg": "rgba(245, 183, 73, 0.16)",
+        "pill_caution_text": "#F5B749",
+        "pill_over_bg": "rgba(241, 96, 99, 0.16)",
+        "pill_over_text": "#F16063",
+        "hero_bg": "#1A1C24",
+        "hero_border": "#272A36",
+        "hero_text": "#F4F5F8",
+        "hero_sub": "#8F95A8",
+        "nav_active_bg": "rgba(124, 92, 250, 0.16)",
+        "btn_bg": "#232632",
+        "btn_hover_bg": "#2C3040",
+        "btn_primary_bg": "#7C5CFA",
+        "btn_primary_hover": "#6946F5",
+        "btn_primary_text": "#FFFFFF",
         "plotly_template": "plotly_dark",
-        "plotly_text": "#FFE3D8",
-        "plotly_grid": "rgba(227, 182, 177, 0.14)",
+        "plotly_text": "#F4F5F8",
+        "plotly_grid": "rgba(244, 245, 248, 0.08)",
     }
 
 
 def inject_liquid_glass_css(theme: str = "dark") -> None:
-    """Inject clean solid CSS styling using the selected theme palette (no glassmorphism)."""
+    """Inject clean Light & Dark CSS styling inspired by the CUBIC dashboard."""
     p = get_palette(theme)
     st.markdown(
         f"""
@@ -94,38 +114,59 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             color: {p['text']};
         }}
 
-        /* Hero Card */
+        /* Sidebar Navigation Radio Highlight */
+        section[data-testid="stSidebar"] div[role="radiogroup"] label {{
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 2px;
+            transition: background-color 0.15s ease;
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {{
+            background-color: {p['nav_active_bg']};
+            border-left: 3px solid {p['primary']};
+            font-weight: 700;
+        }}
+        section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {{
+            color: {p['primary']} !important;
+            font-weight: 700;
+        }}
+
+        /* Hero Summary Card */
         .sp-hero {{
             background-color: {p['hero_bg']};
             border: 1px solid {p['hero_border']};
+            border-left: 4px solid {p['primary']};
             border-radius: 16px;
-            padding: 24px 28px;
+            padding: 22px 26px;
             color: {p['hero_text']} !important;
+            box-shadow: {p['shadow']};
             margin-bottom: 18px;
         }}
-        .sp-hero * {{ color: {p['hero_text']} !important; }}
-        .sp-hero-sub {{ color: {p['hero_sub']} !important; font-size: 0.9rem; font-weight: 500; }}
+        .sp-hero * {{ color: {p['hero_text']}; }}
+        .sp-hero-sub {{ color: {p['hero_sub']} !important; font-size: 0.88rem; font-weight: 500; }}
         .sp-hero-amount {{
             font-family: 'JetBrains Mono', monospace;
             font-size: 2.1rem;
             font-weight: 700;
             letter-spacing: -0.02em;
             margin: 6px 0 10px 0;
+            color: {p['hero_text']} !important;
         }}
 
-        /* Solid Surface Card */
+        /* Clean Surface Card */
         .sp-card {{
             background-color: {p['surface']};
             border: 1px solid {p['border']};
             border-radius: 14px;
             padding: 18px 20px;
+            box-shadow: {p['shadow']};
             margin-bottom: 14px;
         }}
         .sp-kpi-label {{
             font-size: 0.78rem;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             color: {p['muted']};
             margin-bottom: 6px;
         }}
@@ -148,18 +189,18 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             border-radius: 999px;
             font-size: 0.76rem;
             font-weight: 700;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
         }}
-        .sp-pill-safe {{ background: rgba(122, 211, 168, 0.16); color: #7AD3A8 !important; border: 1px solid #7AD3A8; }}
-        .sp-pill-caution {{ background: rgba(255, 227, 216, 0.16); color: #FFE3D8 !important; border: 1px solid #E3B6B1; }}
-        .sp-pill-over {{ background: rgba(240, 113, 120, 0.18); color: #F07178 !important; border: 1px solid #F07178; }}
+        .sp-pill-safe {{ background: {p['pill_safe_bg']}; color: {p['pill_safe_text']} !important; }}
+        .sp-pill-caution {{ background: {p['pill_caution_bg']}; color: {p['pill_caution_text']} !important; }}
+        .sp-pill-over {{ background: {p['pill_over_bg']}; color: {p['pill_over_text']} !important; }}
 
         /* Progress Bar */
         .sp-prog-track {{
             width: 100%;
-            height: 9px;
+            height: 8px;
             border-radius: 999px;
-            background: rgba(132, 81, 98, 0.28);
+            background: rgba(124, 92, 250, 0.14);
             overflow: hidden;
             margin-top: 8px;
         }}
@@ -176,9 +217,9 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             border-radius: 999px;
             font-size: 0.75rem;
             font-weight: 600;
-            background: rgba(132, 81, 98, 0.22);
+            background: {p['nav_active_bg']};
             color: {p['primary']};
-            border: 1px solid {p['border']};
+            border: 1px solid rgba(124, 92, 250, 0.25);
         }}
 
         /* Forms & Inputs */
@@ -187,14 +228,21 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             border: 1px solid {p['border']};
             border-radius: 14px;
             padding: 20px;
+            box-shadow: {p['shadow']};
         }}
         div[data-baseweb="input"] > div,
-        div[data-baseweb="select"] > div {{
+        div[data-baseweb="select"] > div,
+        div[data-baseweb="textarea"] > div {{
             background-color: {p['input_bg']} !important;
             border-color: {p['border']} !important;
             color: {p['text']} !important;
+            border-radius: 10px !important;
         }}
-        div[data-baseweb="input"] input {{
+        div[data-baseweb="input"] input,
+        div[data-baseweb="textarea"] textarea {{
+            color: {p['text']} !important;
+        }}
+        label, .stTextInput label p, .stSelectbox label p, .stNumberInput label p, .stDateInput label p {{
             color: {p['text']} !important;
         }}
 
@@ -204,20 +252,27 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             font-weight: 600;
         }}
         button[data-baseweb="tab"][aria-selected="true"] {{
-            color: {p['text']} !important;
-            border-bottom-color: {p['btn_primary_bg']} !important;
+            color: {p['primary']} !important;
+            border-bottom-color: {p['primary']} !important;
         }}
 
         /* Buttons */
         div.stButton > button,
-        div[data-testid="stFormSubmitButton"] > button {{
+        div[data-testid="stFormSubmitButton"] > button,
+        div.stDownloadButton > button {{
             border-radius: 10px;
             font-weight: 600;
             border: 1px solid {p['border']};
-            background-color: {p['surface']};
+            background-color: {p['btn_bg']};
             color: {p['text']};
         }}
+        div.stButton > button:hover,
+        div.stDownloadButton > button:hover {{
+            background-color: {p['btn_hover_bg']};
+            border-color: {p['primary']};
+        }}
         div.stButton > button[kind="primary"],
+        div.stDownloadButton > button[kind="primary"],
         div[data-testid="stFormSubmitButton"] > button[kind="primary"],
         div[data-testid="stFormSubmitButton"] > button[data-testid="stBaseButton-primaryFormSubmit"] {{
             background-color: {p['btn_primary_bg']} !important;
@@ -225,10 +280,11 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             border: 1px solid {p['btn_primary_bg']} !important;
         }}
         div.stButton > button[kind="primary"]:hover,
+        div.stDownloadButton > button[kind="primary"]:hover,
         div[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover,
         div[data-testid="stFormSubmitButton"] > button[data-testid="stBaseButton-primaryFormSubmit"]:hover {{
             background-color: {p['btn_primary_hover']} !important;
-            border-color: {p['border']} !important;
+            border-color: {p['btn_primary_hover']} !important;
         }}
 
         /* Auth Container */
@@ -240,13 +296,14 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 60px;
-            height: 60px;
-            border-radius: 16px;
-            background-color: #522C5D;
-            border: 1px solid #845162;
-            font-size: 1.9rem;
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
+            background-color: #7C5CFA;
+            color: #FFFFFF;
+            font-size: 1.85rem;
             margin-bottom: 10px;
+            box-shadow: 0 6px 18px rgba(124, 92, 250, 0.30);
         }}
 
         footer {{ visibility: hidden; }}

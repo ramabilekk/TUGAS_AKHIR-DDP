@@ -344,7 +344,7 @@ def render_expenses(user: dict, month_key: str) -> None:
                 iso = f"{y:04d}-{m:02d}-{d_num:02d}"
                 txs = by_day.get(iso, [])
                 day_sum = sum(int(t["amount"]) for t in txs)
-                bg = "rgba(52, 211, 153, 0.22)" if day_sum > 0 else "rgba(148, 163, 184, 0.08)"
+                bg = "rgba(124, 92, 250, 0.14)" if day_sum > 0 else "rgba(148, 163, 184, 0.06)"
                 border_c = palette["primary"] if day_sum > 0 else palette["border"]
                 amt_lbl = fmt(day_sum) if day_sum > 0 else "—"
                 w_cols[idx].markdown(
