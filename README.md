@@ -1,12 +1,32 @@
-SakuPintar is Finally Here!
+💎 SakuPintar v3.0 — Versi Python & Streamlit
+Aplikasi pengelola keuangan pribadi berbasis Python + Streamlit + SQLite yang terinspirasi penuh dari aplikasi Android SakuPintar (ramabilekk/Saku-Pintar).
 
-apa itu SaKuPintar?
-SakuPintar adalah aplikasi untuk mengatur uang jajan anda perbulan
+✨ Fitur Utama
+Autentikasi Lokal Multi-Pengguna (Login & Register)
 
-Ambil simpelnya:
-Anda diberi uang 500 ribu perbulan,tetapi anda terlalu boros sehingga uang
-anda habis sebelum akhir bulan.Dengan SakuPintar,Uang akan dibagi 50/30/20
-50 % Untuk Kebutuhan sehari-hari
-30 % Untuk Keinginan
-20 % Untuk Ditabung
-Jadi,anda akan tau pengeluaran sebaiknya arahnya ke mana
+Penyimpanan permanen di SQLite lokal (sakupintar.db) dengan hashing kata sandi aman (PBKDF2-HMAC-SHA256 + salt acak).
+Opsi pengisian Data Demo otomatis saat mendaftar agar seluruh grafik & fitur langsung dapat dicoba.
+Beranda (Dashboard Liquid Glass)
+
+Kartu ringkasan sisa anggaran, status kesehatan (AMAN / PERHATIAN / BOROS), Batas Aman Pengeluaran Harian, target tabungan, dan kekayaan bersih.
+Grafik pengeluaran 7 hari terakhir dengan garis batas aman harian, Donut distribusi kategori bulanan, tren 6 bulan terakhir, progres alokasi per kategori, serta kartu Wawasan Pintar Offline.
+Ekspor Rekap Bulanan ke Excel (.xlsx), PDF (.pdf), dan CSV (.csv).
+Pengeluaran Harian, Kalender, Struk & Pengeluaran Rutin
+
+Isi Cepat Pintar (Offline): ketik kalimat singkat seperti Makan siang geprek 28rb qris #kerja kemarin untuk ekstraksi otomatis judul, nominal, kategori, metode bayar, tanggal, dan #tag.
+Tambah/Edit/Hapus transaksi lengkap dengan lampiran foto struk belanja (PNG/JPG/WEBP), sub-kategori kustom, dan Tag Acara (#Tags).
+Kalender Bulanan Interaktif, Pengeluaran Rutin + Auto-Log Tagihan Berulang, serta Impor CSV.
+Perencana Anggaran Otomatis
+
+Strategi Seimbang (50/30/20), Hemat Maksimal (60/10/30), Adaptif Berbasis Riwayat (65% pola aktual + 35% baseline), dan Kustom Manual.
+Pengaturan Siklus Tanggal Gajian (1–28), Rollover Sisa Bulan Lalu, dan editor plafon manual per kategori.
+Dompet, Celengan Impian, Langganan, Utang/Piutang & Kekayaan Bersih
+
+Saldo dompet utama (QRIS, Tunai, Transfer, Kartu) + dompet kustom, catat pemasukan (Income) & transfer antar dompet.
+Celengan Impian (Savings Goals) dengan setor/tarik dana dan riwayat.
+Pelacak Langganan (Mingguan/Bulanan/Tahunan, ekuivalen bulanan & tahunan, hitung mundur jatuh tempo).
+Catatan Utang & Piutang dan Grafik Tren Kekayaan Bersih (Net Worth Trend).
+Asisten Keuangan Pintar (100% Offline) & Personalisasi
+
+Chat tanya-jawab keuangan berbasis data SQLite nyata tanpa API Key + Simulator Target Tabungan & Kalkulator Dana Darurat.
+Tema Gelap (Deep Liquid Abyss) / Terang (Glacial Mist), 8 Mata Uang (IDR, USD, EUR, SGD, MYR, JPY, SAR, AUD), Mode Privasi, serta Backup & Restore JSON.
