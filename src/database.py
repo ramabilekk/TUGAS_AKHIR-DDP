@@ -278,14 +278,14 @@ def get_user_by_id(user_id: int) -> Optional[dict]:
 
 def update_user_preferences(user_id: int, **kwargs: Any) -> dict:
     allowed = {
-        "full_name",
-        "email",
-        "theme",
-        "language",
-        "currency",
-        "privacy_mode",
-        "payday_start_day",
-        "rollover_enabled",
+        "Full_Name",
+        "Email",
+        "Theme",
+        "Language",
+        "Currency",
+        "Privacy_mode",
+        "Payday_start_day",
+        "Rollover_enabled",
     }
     updates = {k: v for k, v in kwargs.items() if k in allowed}
     if updates:
