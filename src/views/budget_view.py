@@ -181,7 +181,7 @@ def render_budget_planner(user: dict, month_key: str) -> None:
         fig.add_trace(go.Bar(name="Plafon", x=df_cmp["Kategori"], y=df_cmp["Plafon"], marker_color=palette["secondary"], marker_cornerradius=6))
         fig.add_trace(go.Bar(name="Terpakai", x=df_cmp["Kategori"], y=df_cmp["Terpakai"], marker_color=palette["primary"], marker_cornerradius=6))
         fig.update_layout(barmode="group", legend=dict(orientation="h", y=1.12))
-        apply_plotly_theme(fig, theme, height=340)
+        apply_plotly_theme(fig, theme, height=340, privacy_mode=privacy)
         st.plotly_chart(fig, width="stretch")
         st.markdown("</div>", unsafe_allow_html=True)
 

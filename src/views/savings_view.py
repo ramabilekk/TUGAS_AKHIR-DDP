@@ -448,8 +448,17 @@ def render_savings_and_wallets(user: dict, month_key: str) -> None:
             )
         )
         fig_nw.update_layout(legend=dict(orientation="h", y=1.12))
-        apply_plotly_theme(fig_nw, theme, height=340)
+        apply_plotly_theme(fig_nw, theme, height=340, privacy_mode=privacy)
         st.plotly_chart(fig_nw, width="stretch")
 
-        st.dataframe(df_nw, width="stretch", hide_index=True)
+        df_nw_display = pd.DataFrame([
+            {
+                "Bulan": s["month_key"],
+                "Total Aset": fmt(int(s["total_assets"])),
+                "Total Liabilitas": fmt(int(s["total_liabilities"])),
+                "Kekayaan Bersih": fmt(int(s["net_worth"])),
+            }
+            for s in snaps
+        ])
+        st.dataframe(df_nw_display, width="stretch", hide_index=True)
         st.markdown("</div>", unsafe_allow_html=True)

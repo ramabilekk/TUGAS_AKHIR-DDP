@@ -133,8 +133,6 @@ def main() -> None:
             next_theme = "light" if theme == "dark" else "dark"
             theme_lbl = "☀️ Terang" if theme == "dark" else "🌙 Gelap"
             if st.button(theme_lbl, width="stretch"):
-                # Catatan bug: update_user_preferences di database.py memeriksa whitelist huruf kapital
-                # sehingga argumen lowercase ini saat ini belum tersimpan ke SQLite.
                 db.update_user_preferences(user["id"], theme=next_theme)
                 st.rerun()
         with qc2:

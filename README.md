@@ -6,7 +6,7 @@ Aplikasi web pengelola keuangan pribadi berbasis **Python**, **Streamlit**, dan 
 - **Kelompok:** Financial Crisis - Kelompok 23
   - `0110226180` - M.Ghazy Aulia Ramadhan (Pengembang Antarmuka & Deploy)
   - `0110226116` - Nayla Faarisha Amalia (Penguji & Dokumentasi)
-  - `0110226012` - Muhmmad Tegar Abdul Aziz (Analis & Perancang)
+  - `0110226012` - Muhammad Tegar Abdul Aziz (Analis & Perancang)
   - `0110226077` - Muhammad Fauzi (Pengembang Logika)
 
 ---

@@ -296,22 +296,19 @@ def get_user_by_id(user_id: int) -> Optional[dict]:
         return dict(row) if row else None
 
 
-# Memperbarui preferensi pengguna menggunakan whitelist kolom agar aman
-# CATATAN BUG: Daftar 'allowed' di bawah menggunakan huruf kapital (mis. 'Theme', 'Currency'),
-# sedangkan pemanggil di app.py / budget_view.py / settings_view.py mengirim huruf kecil
-# (mis. theme=..., currency=...). Akibatnya dict 'updates' selalu kosong & perubahan tidak tersimpan!
+# Memperbarui preferensi pengguna menggunakan whitelist kolom huruf kecil sesuai skema SQLite
 def update_user_preferences(user_id: int, **kwargs: Any) -> dict:
     allowed = {
-        "Full_Name",
-        "Email",
-        "Theme",
-        "Language",
-        "Currency",
-        "Privacy_mode",
-        "Payday_start_day",
-        "Rollover_enabled",
+        "full_name",
+        "email",
+        "theme",
+        "language",
+        "currency",
+        "privacy_mode",
+        "payday_start_day",
+        "rollover_enabled",
     }
-    updates = {k: v for k, v in kwargs.items() if k in allowed}
+    updates = {k.lower(): v for k, v in kwargs.items() if k.lower() in allowed}
     if updates:
         cols = ", ".join(f"{k} = ?" for k in updates)
         vals = list(updates.values()) + [user_id]

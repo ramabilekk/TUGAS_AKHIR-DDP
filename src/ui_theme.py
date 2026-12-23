@@ -107,8 +107,19 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
             color: {p['text']};
         }}
 
-        .stApp {{
-            background-color: {p['bg']};
+        .stApp,
+        div[data-testid="stAppViewContainer"],
+        section[data-testid="stMain"] {{
+            background-color: {p['bg']} !important;
+            color: {p['text']} !important;
+        }}
+
+        div[data-testid="stMarkdownContainer"] h1,
+        div[data-testid="stMarkdownContainer"] h2,
+        div[data-testid="stMarkdownContainer"] h3,
+        div[data-testid="stMarkdownContainer"] h4,
+        div[data-testid="stMarkdownContainer"] p,
+        div[data-testid="stCaptionContainer"] p {{
             color: {p['text']};
         }}
 
@@ -273,14 +284,14 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
         div.stDownloadButton > button {{
             border-radius: 10px;
             font-weight: 600;
-            border: 1px solid {p['border']};
-            background-color: {p['btn_bg']};
-            color: {p['text']};
+            border: 1px solid {p['border']} !important;
+            background-color: {p['btn_bg']} !important;
+            color: {p['text']} !important;
         }}
         div.stButton > button:hover,
         div.stDownloadButton > button:hover {{
-            background-color: {p['btn_hover_bg']};
-            border-color: {p['primary']};
+            background-color: {p['btn_hover_bg']} !important;
+            border-color: {p['primary']} !important;
         }}
         div.stButton > button[kind="primary"],
         div.stDownloadButton > button[kind="primary"],
@@ -352,7 +363,8 @@ def status_pill_html(status: str) -> str:
 
 
 # Menyeragamkan tampilan grafik Plotly (background transparan, font, tinggi, grid) sesuai tema
-def apply_plotly_theme(fig, theme: str = "dark", height: int = 320):
+# Jika privacy_mode aktif, label angka sumbu Y dan nominal hover ikut disamarkan
+def apply_plotly_theme(fig, theme: str = "dark", height: int = 320, privacy_mode: bool = False):
     p = get_palette(theme)
     fig.update_layout(
         template=p["plotly_template"],
@@ -363,5 +375,11 @@ def apply_plotly_theme(fig, theme: str = "dark", height: int = 320):
         margin=dict(l=14, r=14, t=30, b=14),
     )
     fig.update_xaxes(gridcolor=p["plotly_grid"], showline=False)
-    fig.update_yaxes(gridcolor=p["plotly_grid"], showline=False)
+    fig.update_yaxes(gridcolor=p["plotly_grid"], showline=False, showticklabels=not privacy_mode)
+    if privacy_mode:
+        for trace in fig.data:
+            if trace.type == "pie":
+                trace.hovertemplate = "%{label}<br><b>••••••</b> (%{percent})<extra></extra>"
+            else:
+                trace.hovertemplate = "%{x}<br><b>••••••</b><extra></extra>"
     return fig

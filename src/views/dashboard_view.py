@@ -197,7 +197,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
                 annotation_text="Batas Aman",
                 annotation_position="top right",
             )
-        apply_plotly_theme(fig_7d, theme, height=290)
+        apply_plotly_theme(fig_7d, theme, height=290, privacy_mode=privacy)
         fig_7d.update_layout(showlegend=False, yaxis_title="", xaxis_title="")
         st.plotly_chart(fig_7d, width="stretch")
         st.markdown("</div>", unsafe_allow_html=True)
@@ -226,7 +226,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
                     )
                 ]
             )
-            apply_plotly_theme(fig_donut, theme, height=290)
+            apply_plotly_theme(fig_donut, theme, height=290, privacy_mode=privacy)
             fig_donut.update_layout(legend=dict(orientation="h", y=-0.15))
             st.plotly_chart(fig_donut, width="stretch")
         else:
@@ -274,7 +274,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
                 line=dict(color=palette["primary"], width=2.8, shape="spline"),
             )
         )
-        apply_plotly_theme(fig_tr, theme, height=275)
+        apply_plotly_theme(fig_tr, theme, height=275, privacy_mode=privacy)
         fig_tr.update_layout(legend=dict(orientation="h", y=1.12))
         st.plotly_chart(fig_tr, width="stretch")
         st.markdown("</div>", unsafe_allow_html=True)

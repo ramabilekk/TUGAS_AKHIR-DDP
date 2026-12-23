@@ -224,10 +224,39 @@ class SakuPintarCoreTests(unittest.TestCase):
         _, _, user = auth.register_user("ui_tester", "UI Tester", "ui@test.id", "pass1234", "pass1234")
         db.seed_demo_data(user["id"])
 
+        # Verify preferences update persists theme, privacy_mode, currency, payday_start_day
+        updated = db.update_user_preferences(
+            user["id"],
+            theme="light",
+            privacy_mode=1,
+            currency="USD",
+            payday_start_day=25,
+            rollover_enabled=0,
+        )
+        self.assertEqual(updated["theme"], "light")
+        self.assertEqual(updated["privacy_mode"], 1)
+        self.assertEqual(updated["currency"], "USD")
+        self.assertEqual(updated["payday_start_day"], 25)
+        self.assertEqual(updated["rollover_enabled"], 0)
+        # Reset back to dark / non-privacy / IDR before sidebar toggle test
+        db.update_user_preferences(user["id"], theme="dark", privacy_mode=0, currency="IDR", payday_start_day=1, rollover_enabled=1)
+
         at2 = AppTest.from_file(app_file, default_timeout=20)
         at2.session_state["user_id"] = user["id"]
         at2.run()
         self.assertEqual(len(at2.exception), 0, f"Dashboard exceptions: {at2.exception}")
+
+        # Toggle theme button (dark -> light) and privacy button (0 -> 1) via sidebar
+        theme_btn = next(b for b in at2.sidebar.button if "Terang" in b.label)
+        theme_btn.click().run()
+        self.assertEqual(len(at2.exception), 0, f"Light theme exceptions: {at2.exception}")
+        self.assertEqual(db.get_user_by_id(user["id"])["theme"], "light")
+
+        priv_btn = next(b for b in at2.sidebar.button if "Privasi" in b.label)
+        priv_btn.click().run()
+        self.assertEqual(len(at2.exception), 0, f"Privacy mode exceptions: {at2.exception}")
+        self.assertEqual(db.get_user_by_id(user["id"])["privacy_mode"], 1)
+        self.assertTrue(any("••••••" in m.value for m in at2.markdown), "Masked privacy output not rendered")
 
         pages = [
             "🧾 Pengeluaran Harian",
