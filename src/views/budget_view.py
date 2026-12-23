@@ -20,6 +20,16 @@ from src.models import (
 from src.ui_theme import apply_plotly_theme, get_palette, render_glass_kpi
 
 
+# ==============================================================================
+# VIEW: src/views/budget_view.py
+# Deskripsi: Halaman Perencana Anggaran Otomatis:
+#            - Preset pendapatan cepat sesuai mata uang
+#            - 4 strategi alokasi (50/30/20, 60/10/30, Adaptif Riwayat, Kustom Manual)
+#            - Pengaturan siklus tanggal gajian (1-28) & fitur Rollover bulan lalu
+#            - Grafik perbandingan Plafon vs Realisasi & editor plafon manual per kategori
+# ==============================================================================
+
+# Merender halaman Perencana Anggaran Otomatis
 def render_budget_planner(user: dict, month_key: str) -> None:
     uid = user["id"]
     theme = user.get("theme", "dark")
@@ -38,6 +48,7 @@ def render_budget_planner(user: dict, month_key: str) -> None:
     all_expenses = db.list_expenses(uid)
     cycle = resolve_payday_cycle(month_key, payday)
 
+    # Hitung rollover positif dari selisih anggaran & pengeluaran siklus sebelumnya
     prev_mk = previous_month_key(month_key)
     prev_budget = db.get_budget(uid, prev_mk)
     prev_expenses = db.list_expenses_in_cycle(uid, prev_mk, payday)
@@ -61,7 +72,7 @@ def render_budget_planner(user: dict, month_key: str) -> None:
         strat_lbl = BudgetStrategy.from_key((budget or {}).get("strategy", "BALANCED_50_30_20")).title_id
         render_glass_kpi("Strategi Aktif", strat_lbl, f"Tanggal gajian: Tgl {payday}")
 
-    # Section 1: Cycle & Rollover Preferences + Auto Composer
+    # Panel kiri: konfigurasi pendapatan, pilihan strategi & pengaturan siklus; Panel kanan: grafik perbandingan
     col_cfg, col_chart = st.columns([1.25, 1])
 
     with col_cfg:
@@ -174,7 +185,7 @@ def render_budget_planner(user: dict, month_key: str) -> None:
         st.plotly_chart(fig, width="stretch")
         st.markdown("</div>", unsafe_allow_html=True)
 
-    # Section 2: Manual Per-Category Plafon Editor
+    # Editor manual plafon untuk masing-masing dari 7 kategori (disimpan sebagai strategi CUSTOM)
     st.markdown('<div class="sp-card">', unsafe_allow_html=True)
     st.subheader("🎛️ Atur Plafon Manual per Kategori")
     st.caption("Sesuaikan batas anggaran tiap kategori sesuai kebutuhan Anda bulan ini.")

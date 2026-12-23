@@ -13,6 +13,16 @@ from src.smart_assistant import answer_finance_question, generate_financial_insi
 from src.ui_theme import get_palette, status_pill_html
 
 
+# ==============================================================================
+# VIEW: src/views/assistant_view.py
+# Deskripsi: Halaman Asisten Keuangan Pintar (100% offline):
+#            - Diagnosis kesehatan keuangan & antarmuka chat tanya-jawab lokal
+#            - Tombol pertanyaan cepat (quick prompts)
+#            - Simulator Target Tabungan (hitung durasi bulan dengan pembulatan ke atas)
+#            - Kalkulator Dana Darurat Ideal (6x / 9x / 12x pengeluaran bulanan)
+# ==============================================================================
+
+# Merender halaman Asisten Keuangan Pintar & alat simulasi finansial
 def render_smart_assistant(user: dict, month_key: str) -> None:
     uid = user["id"]
     theme = user.get("theme", "dark")
@@ -72,6 +82,7 @@ def render_smart_assistant(user: dict, month_key: str) -> None:
             "Progres celengan impian saya",
             "Berikan tips hemat bulan ini",
         ]
+        # Simpan riwayat chat di session_state per user_id agar tidak tercampur antar akun
         chat_key = f"sp_chat_history_{uid}"
         if chat_key not in st.session_state:
             st.session_state[chat_key] = [
@@ -95,6 +106,7 @@ def render_smart_assistant(user: dict, month_key: str) -> None:
                 st.session_state[chat_key].append({"role": "assistant", "content": reply})
                 st.rerun()
 
+        # Tampilkan maksimal 12 pesan terakhir agar area chat tetap ringkas
         for msg in st.session_state[chat_key][-12:]:
             with st.chat_message(msg["role"], avatar="💎" if msg["role"] == "assistant" else "🧑"):
                 st.markdown(msg["content"])
@@ -125,6 +137,7 @@ def render_smart_assistant(user: dict, month_key: str) -> None:
         if remaining == 0:
             st.success("🎉 Target sudah tercapai 100%!")
         else:
+            # Ceiling integer division: (remaining + setoran - 1) // setoran
             months_needed = (remaining + sim_monthly - 1) // sim_monthly
             daily_eq = int(round(sim_monthly / 30))
             st.metric("Estimasi Waktu Tercapai", f"{months_needed} bulan")

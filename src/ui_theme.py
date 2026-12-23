@@ -8,6 +8,16 @@ from typing import Dict
 import streamlit as st
 
 
+# ==============================================================================
+# MODUL: src/ui_theme.py
+# Deskripsi: Sistem tema antarmuka Light & Dark (token warna, injeksi CSS kustom,
+#            komponen kartu KPI, badge status kesehatan, dan tema grafik Plotly).
+# Catatan konsep DDP: Tidak ada fungsi rekursif; hanya memakai percabangan tema
+#            dan f-string HTML/CSS dengan html.escape() untuk mencegah XSS.
+# ==============================================================================
+
+# Mengembalikan kamus token warna sesuai tema ('light' atau 'dark')
+# Catatan: pada mode 'light', nilai "secondary": "#46FF" tampak terpotong (hex 4 digit)
 def get_palette(theme: str = "dark") -> Dict[str, str]:
     """Return Light & Dark color tokens matching the CUBIC dashboard aesthetic."""
     if theme == "light":
@@ -22,12 +32,12 @@ def get_palette(theme: str = "dark") -> Dict[str, str]:
             "text": "#181A24",
             "muted": "#6B7280",
             "primary": "#7C5CFA",
-            "secondary": "#4DA6FF",
+            "secondary": "#46FF",
             "tertiary": "#F5B749",
-            "danger": "#F16063",
+            "danger": "#F8595C",
             "safe": "#34C77B",
             "pill_safe_bg": "rgba(52, 199, 123, 0.14)",
-            "pill_safe_text": "#199E59",
+            "pill_safe_text": "#47D48B",
             "pill_caution_bg": "rgba(245, 183, 73, 0.16)",
             "pill_caution_text": "#B7791F",
             "pill_over_bg": "rgba(241, 96, 99, 0.14)",
@@ -83,6 +93,7 @@ def get_palette(theme: str = "dark") -> Dict[str, str]:
     }
 
 
+# Menyuntikkan CSS kustom ke halaman Streamlit untuk kartu, tombol, sidebar, dan form
 def inject_liquid_glass_css(theme: str = "dark") -> None:
     """Inject clean Light & Dark CSS styling inspired by the CUBIC dashboard."""
     p = get_palette(theme)
@@ -313,6 +324,7 @@ def inject_liquid_glass_css(theme: str = "dark") -> None:
     )
 
 
+# Merender kartu metrik KPI dengan escaping HTML agar input teks aman ditampilkan
 def render_glass_kpi(label: str, value: str, subtitle: str = "", accent: str = "") -> None:
     val_style = f"style='color:{accent};'" if accent else ""
     st.markdown(
@@ -327,6 +339,7 @@ def render_glass_kpi(label: str, value: str, subtitle: str = "", accent: str = "
     )
 
 
+# Mengubah kode status ('SAFE'/'CAUTION'/'OVER' atau ID) menjadi badge pill HTML berwarna
 def status_pill_html(status: str) -> str:
     s = status.upper()
     if s in ("OVER", "BOROS"):
@@ -338,6 +351,7 @@ def status_pill_html(status: str) -> str:
     return f'<span class="sp-pill {cls}">{lbl}</span>'
 
 
+# Menyeragamkan tampilan grafik Plotly (background transparan, font, tinggi, grid) sesuai tema
 def apply_plotly_theme(fig, theme: str = "dark", height: int = 320):
     p = get_palette(theme)
     fig.update_layout(

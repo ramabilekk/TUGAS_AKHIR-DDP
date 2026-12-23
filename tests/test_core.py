@@ -43,17 +43,28 @@ from src.smart_assistant import (
 )
 
 
+# ==============================================================================
+# TEST SUITE: tests/test_core.py
+# Deskripsi: Pengujian otomatis (unit test & smoke test UI Streamlit AppTest)
+#            menggunakan database SQLite sementara (TemporaryDirectory) sehingga
+#            file sakupintar.db asli tidak pernah berubah saat tes dijalankan.
+# ==============================================================================
+
+# Kumpulan pengujian backend & UI utama SakuPintar
 class SakuPintarCoreTests(unittest.TestCase):
+    # Dipanggil sebelum setiap test: buat direktori sementara & arahkan DB ke sana
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.db_path = Path(self._tmp.name) / "test_sakupintar.db"
         os.environ["SAKUPINTAR_DB_PATH"] = str(self.db_path)
         db.init_db()
 
+    # Dipanggil setelah setiap test: hapus env DB sementara & bersihkan folder temp
     def tearDown(self) -> None:
         os.environ.pop("SAKUPINTAR_DB_PATH", None)
         self._tmp.cleanup()
 
+    # Tes 1: alur registrasi, penolakan duplikat, login benar/salah, dan ganti password
     def test_auth_register_login_and_password_change(self) -> None:
         ok, _, user = auth.register_user("tester01", "Rama Tester", "rama@test.id", "secret123", "secret123")
         self.assertTrue(ok)
@@ -78,6 +89,7 @@ class SakuPintarCoreTests(unittest.TestCase):
         ok_new, _, _ = auth.authenticate_user("tester01", "newpass456")
         self.assertTrue(ok_new)
 
+    # Tes 2: strategi anggaran 50/30/20, 60/10/30, adaptif, siklus gajian, rollover, & status harian
     def test_budget_composer_and_daily_insight(self) -> None:
         b50 = compose_budget("2026-12", 10_000_000, BudgetStrategy.BALANCED_50_30_20)
         self.assertEqual(b50["savings_target"], 2_000_000)
@@ -115,6 +127,7 @@ class SakuPintarCoreTests(unittest.TestCase):
         ins_over = calculate_daily_insight(b50, [{"amount": 9_000_000, "expense_date": "2026-12-10"}], "2026-12", today=date(2026, 12, 10))
         self.assertEqual(ins_over.pace_status, BudgetPaceStatus.OVER)
 
+    # Tes 3: parser bahasa alami "Isi Cepat", ekstraksi #tag, dan format uang/mode privasi
     def test_smart_offline_parser_and_assistant(self) -> None:
         ref = date(2026, 12, 15)
         p1 = parse_quick_expense_text("Makan siang ayam geprek 28rb qris #kerja kemarin", today=ref)
@@ -132,6 +145,7 @@ class SakuPintarCoreTests(unittest.TestCase):
         self.assertEqual(format_money(1_250_000, "IDR"), "Rp 1.250.000")
         self.assertEqual(format_money(1_250_000, "IDR", privacy_mode=True), "Rp ••••••")
 
+    # Tes 4: alur penuh SQLite, auto-log, langganan, ekspor CSV/Excel/PDF, foto struk, chat, & JSON backup
     def test_full_sqlite_workflow_exports_and_backup(self) -> None:
         _, _, user = auth.register_user("demo_user", "Demo User", "", "password123", "password123")
         uid = user["id"]
@@ -195,6 +209,7 @@ class SakuPintarCoreTests(unittest.TestCase):
         counts = db.restore_user_backup_json(uid, backup_json)
         self.assertEqual(counts["expenses"], len(db.list_expenses(uid)))
 
+    # Tes 5: uji asap (smoke test) merender layar login dan seluruh 6 halaman Streamlit tanpa exception
     def test_streamlit_apptest_all_pages(self) -> None:
         from streamlit.testing.v1 import AppTest
 

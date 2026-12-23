@@ -26,7 +26,22 @@ from src.smart_assistant import generate_financial_insight
 from src.ui_theme import apply_plotly_theme, get_palette, render_glass_kpi, status_pill_html
 
 
+# ==============================================================================
+# VIEW: src/views/dashboard_view.py
+# Deskripsi: Halaman Beranda (Dashboard) yang menampilkan:
+#            - Kartu hero sisa anggaran & status kesehatan (AMAN/PERHATIAN/BOROS)
+#            - 4 kartu KPI utama (Batas Aman Harian, Total Pengeluaran, Tabungan, Net Worth)
+#            - Pengingat jatuh tempo langganan (<= 5 hari lagi)
+#            - Grafik Batang 7 hari terakhir + garis Batas Aman Harian
+#            - Grafik Donut distribusi kategori bulanan
+#            - Grafik Tren 6 bulan terakhir (Anggaran vs Pengeluaran)
+#            - Kartu Wawasan Pintar Offline, progres tiap kategori, tabel transaksi terbaru
+#            - Tombol ekspor laporan bulanan (.xlsx, .pdf, .csv)
+# ==============================================================================
+
+# Merender halaman Beranda berdasarkan pengguna aktif dan periode month_key
 def render_dashboard(user: dict, month_key: str) -> None:
+    # Ambil konfigurasi pengguna & definisikan helper lokal fmt() untuk pemformatan uang
     uid = user["id"]
     theme = user.get("theme", "dark")
     currency = user.get("currency", "IDR")
@@ -38,6 +53,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
     def fmt(val: int | float) -> str:
         return format_money(val, currency, privacy)
 
+    # Tarik data periode aktif & periode sebelumnya (untuk menghitung rollover surplus)
     cycle = resolve_payday_cycle(month_key, payday)
     month_expenses = db.list_expenses_in_cycle(uid, month_key, payday)
     all_expenses = db.list_expenses(uid)
@@ -62,7 +78,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
     )
     nw = db.compute_current_net_worth(uid)
 
-    # Top Vault Hero Card (Dimensional Liquid Glass)
+    # Kartu Hero Utama: sisa anggaran periode, persentase terpakai, dan status kesehatan
     pct_used = min(100, int(round(insight.usage_ratio * 100))) if insight.total_budget > 0 else 0
     pill = status_pill_html(insight.pace_status.value)
     rollover_badge = (
@@ -90,7 +106,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
         unsafe_allow_html=True,
     )
 
-    # Empty state helper button
+    # Tampilan bantu untuk akun baru (kosong) agar bisa langsung memuat Data Demo
     if not all_expenses and not budget:
         c_info, c_btn = st.columns([3, 1.2])
         with c_info:
@@ -101,7 +117,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
                 st.toast("Data demo berhasil ditambahkan!", icon="✅")
                 st.rerun()
 
-    # 4 Primary KPI Cards
+    # 4 Kartu KPI Utama (Batas Aman Harian, Total Pengeluaran, Target Tabungan, Kekayaan Bersih)
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         render_glass_kpi(
@@ -133,7 +149,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
             accent=palette["tertiary"],
         )
 
-    # Upcoming renewal / bill alert strip
+    # Peringatan otomatis untuk langganan aktif yang jatuh tempo <= 5 hari lagi
     upcoming = []
     for sub in subscriptions:
         if sub.get("active"):
@@ -143,7 +159,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
     if upcoming:
         st.warning("🔔 **Pengingat Jatuh Tempo Langganan:** " + " · ".join(upcoming[:3]))
 
-    # Charts Row 1: 7-Day Spending + Category Donut Distribution (v3.0)
+    # Baris Grafik 1: Pengeluaran 7 Hari Terakhir (Bar Chart) & Distribusi Kategori (Donut Chart)
     col_left, col_right = st.columns([1.25, 1])
 
     with col_left:
@@ -217,7 +233,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
             st.info("Belum ada transaksi untuk ditampilkan pada grafik distribusi.")
         st.markdown("</div>", unsafe_allow_html=True)
 
-    # Row 2: Multi-Month Trend + Offline Smart Assistant Card
+    # Baris 2: Grafik Tren 6 Bulan Terakhir (iteratif via shift_month_key) & Kartu Wawasan Pintar
     col_trend, col_ai = st.columns([1.2, 1])
 
     with col_trend:
@@ -287,7 +303,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
             unsafe_allow_html=True,
         )
 
-    # Row 3: Category Budget Progress Bars
+    # Baris 3: Progress bar realisasi vs plafon untuk setiap kategori pengeluaran
     st.markdown('<div class="sp-card">', unsafe_allow_html=True)
     st.subheader("🎯 Progres Alokasi per Kategori")
     cat_limits = (budget or {}).get("category_budgets") or {}
@@ -325,7 +341,7 @@ def render_dashboard(user: dict, month_key: str) -> None:
             )
     st.markdown("</div>", unsafe_allow_html=True)
 
-    # Row 4: Recent Transactions + Monthly Report Export (Excel, PDF, CSV)
+    # Baris 4: Tabel 8 transaksi terbaru & panel unduh laporan Excel/PDF/CSV
     c_rec, c_exp = st.columns([1.35, 1])
     with c_rec:
         st.markdown('<div class="sp-card">', unsafe_allow_html=True)

@@ -26,6 +26,17 @@ from src.smart_assistant import parse_quick_expense_text
 from src.ui_theme import get_palette
 
 
+# ==============================================================================
+# VIEW: src/views/expenses_view.py
+# Deskripsi: Halaman Pengeluaran Harian dengan 5 tab fitur:
+#            1. Daftar, pencarian, filter (kategori/metode/#tag), urutkan, edit/hapus, & lihat struk
+#            2. Tambah transaksi manual & fitur "Isi Cepat Pintar" (offline parser)
+#            3. Kalender bulanan interaktif untuk meninjau pengeluaran per tanggal
+#            4. Template Pengeluaran Rutin & sakelar Auto-Log tagihan berulang
+#            5. Impor transaksi massal dari CSV & pengelolaan Sub-Kategori Kustom
+# ==============================================================================
+
+# Merender halaman Pengeluaran Harian untuk pengguna dan periode month_key aktif
 def render_expenses(user: dict, month_key: str) -> None:
     uid = user["id"]
     theme = user.get("theme", "dark")
@@ -54,6 +65,7 @@ def render_expenses(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 1: LIST, SEARCH, FILTER, TAGS, RECEIPT VIEWER, EDIT/DELETE
     # ------------------------------------------------------------------
+    # Kumpulkan semua #tag yang muncul di periode ini lalu terapkan filter & pengurutan
     with tab_list:
         all_tags = collect_all_tags(month_expenses)
         f1, f2, f3, f4 = st.columns([1.8, 1.1, 1.0, 1.0])
@@ -200,6 +212,7 @@ def render_expenses(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 2: ADD EXPENSE + OFFLINE "ISI CEPAT" PARSER
     # ------------------------------------------------------------------
+    # Fitur Isi Cepat: parsing kalimat bebas ke dict prefill, lalu bisa langsung simpan atau sunting di form
     with tab_add:
         st.markdown('<div class="sp-card">', unsafe_allow_html=True)
         st.subheader("⚡ Isi Cepat Pintar (Offline)")
@@ -319,6 +332,8 @@ def render_expenses(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 3: INTERACTIVE MONTHLY CALENDAR
     # ------------------------------------------------------------------
+    # Membangun grid kalender per minggu menggunakan modul bawaan calendar.Calendar
+    # Catatan: jika payday_start_day > 1, transaksi di akhir bulan sebelumnya tidak tampil pada grid bulan m
     with tab_cal:
         st.markdown('<div class="sp-card">', unsafe_allow_html=True)
         y, m = parse_month_key(month_key)
@@ -378,6 +393,7 @@ def render_expenses(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 4: RECURRING TEMPLATES & AUTO-LOG BILLS (v3.0)
     # ------------------------------------------------------------------
+    # Kelola template tagihan berulang (catat manual 1-klik atau aktifkan Auto-Log otomatis tiap bulan)
     with tab_rec:
         st.markdown('<div class="sp-card">', unsafe_allow_html=True)
         st.subheader("🔁 Pengeluaran Rutin & Auto-Log Tagihan Berulang")
@@ -446,6 +462,7 @@ def render_expenses(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 5: CSV IMPORTER & CUSTOM CATEGORIES
     # ------------------------------------------------------------------
+    # Alat bantu impor file CSV massal & CRUD sub-kategori kustom
     with tab_tools:
         t1, t2 = st.columns(2)
         with t1:

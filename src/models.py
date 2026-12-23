@@ -10,6 +10,17 @@ from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
 
+# ==============================================================================
+# MODUL: src/models.py
+# Deskripsi: Mendefinisikan model domain (Enum & Dataclass), daftar 8 mata uang,
+#            pemformatan nominal uang, ekstraksi #tag acara, perhitungan siklus
+#            tanggal gajian (Payday Cycle), dan ekuivalen biaya langganan.
+# Catatan konsep DDP: Tidak ada fungsi rekursif di modul ini. Pergeseran bulan
+#            (shift_month_key) diselesaikan secara matematis dengan divmod()
+#            sehingga berjalan O(1), tanpa iterasi maupun rekursi.
+# ==============================================================================
+
+# Enum pengelompokan anggaran: Kebutuhan Pokok (NEEDS) vs Gaya Hidup (WANTS)
 class BudgetGroup(Enum):
     NEEDS = ("Kebutuhan Pokok", "Needs")
     WANTS = ("Gaya Hidup", "Wants")
@@ -26,6 +37,8 @@ class BudgetGroup(Enum):
         return self.label_en if lang == "en" else self.label_id
 
 
+# Enum 7 kategori pengeluaran beserta label ID/EN, ikon, grup, warna grafik, dan bobot default
+# Format tuple value: (label_id, label_en, short_label, icon, group, color, default_weight)
 class ExpenseCategory(Enum):
     FOOD = ("Makan & Minum", "Food & Dining", "Makan", "🍽️", BudgetGroup.NEEDS, "#EA580C", 0.38)
     BILLS = ("Tagihan & Rumah", "Bills & Home", "Tagihan", "🏠", BudgetGroup.NEEDS, "#2563EB", 0.32)
@@ -77,6 +90,7 @@ class ExpenseCategory(Enum):
             return cls.OTHER
 
 
+# Enum 4 metode pembayaran utama yang sekaligus menjadi dompet bawaan pengguna
 class PaymentMethod(Enum):
     QRIS = ("QRIS", "QRIS", "📱", "#0A876A")
     CASH = ("Tunai", "Cash", "💵", "#0284C7")
@@ -113,6 +127,7 @@ class PaymentMethod(Enum):
             return cls.QRIS
 
 
+# Enum 4 strategi penyusunan anggaran otomatis beserta rasio persen default
 class BudgetStrategy(Enum):
     BALANCED_50_30_20 = (
         "Seimbang 50 / 30 / 20",
@@ -174,6 +189,7 @@ class BudgetStrategy(Enum):
             return cls.BALANCED_50_30_20
 
 
+# Enum kategori tujuan Celengan Impian (Savings Goals)
 class SavingsGoalCategory(Enum):
     EMERGENCY = ("Dana Darurat", "Emergency Fund", "🛡️", "#2563EB")
     GADGET = ("Gadget & Kerja", "Gadget & Work", "💻", "#4F46E5")
@@ -213,6 +229,7 @@ class SavingsGoalCategory(Enum):
             return cls.OTHER
 
 
+# Enum siklus tagihan langganan (Mingguan / Bulanan / Tahunan)
 class SubscriptionCycle(Enum):
     WEEKLY = ("Mingguan", "Weekly")
     MONTHLY = ("Bulanan", "Monthly")
@@ -237,6 +254,7 @@ class SubscriptionCycle(Enum):
             return cls.MONTHLY
 
 
+# Enum jenis catatan utang/piutang
 class DebtType(Enum):
     OWED_TO_ME = ("Piutang (Dipinjam Orang)", "Receivable (Owed to Me)")
     I_OWE = ("Utang (Saya Berutang)", "Payable (I Owe)")
@@ -260,6 +278,7 @@ class DebtType(Enum):
             return cls.OWED_TO_ME
 
 
+# Dataclass immutable (frozen=True) untuk spesifikasi masing-masing mata uang
 @dataclass(frozen=True)
 class CurrencySpec:
     code: str
@@ -291,10 +310,13 @@ CURRENCIES: Dict[str, CurrencySpec] = {
 }
 
 
+# Mengambil spesifikasi mata uang; fallback ke IDR jika kode tidak dikenal
 def get_currency(code: str) -> CurrencySpec:
     return CURRENCIES.get((code or "IDR").upper(), CURRENCIES["IDR"])
 
 
+# Memformat angka menjadi teks uang (titik ribuan untuk IDR, koma untuk lainnya)
+# Jika privacy_mode aktif, nominal disamarkan menjadi '••••••'
 def format_money(amount: int | float, currency_code: str = "IDR", privacy_mode: bool = False) -> str:
     """Format monetary value with thousand dots (ID style for IDR) or commas, respecting privacy mask."""
     spec = get_currency(currency_code)
@@ -310,15 +332,18 @@ def format_money(amount: int | float, currency_code: str = "IDR", privacy_mode: 
     return f"{sign}{prefix}{formatted}"
 
 
+# Daftar tag acara bawaan dan regex untuk mendeteksi #tag sepanjang 2-24 karakter
 PRESET_EVENT_TAGS: List[str] = ["#liburan", "#mudik", "#kerja", "#renovasi", "#acara", "#proyek"]
 _TAG_REGEX = re.compile(r"#[A-Za-z0-9_]{2,24}")
 
 
+# Membersihkan dan menormalisasi satu tag menjadi huruf kecil berawalan '#'
 def normalize_tag(raw: str) -> Optional[str]:
     cleaned = re.sub(r"[^A-Za-z0-9_]", "", raw.strip().lstrip("#")).lower()[:24]
     return f"#{cleaned}" if len(cleaned) >= 2 else None
 
 
+# Mengekstrak seluruh #tag unik dari teks catatan menggunakan regex (mempertahankan urutan)
 def extract_tags(note: str) -> List[str]:
     if not note or "#" not in note:
         return []
@@ -330,6 +355,7 @@ def extract_tags(note: str) -> List[str]:
     return seen
 
 
+# Menghitung frekuensi setiap #tag dari seluruh daftar transaksi lalu mengurutkan terbanyak -> alfabet
 def collect_all_tags(expenses: List[dict]) -> List[Tuple[str, int]]:
     counts: Dict[str, int] = {}
     for exp in expenses:
@@ -338,6 +364,7 @@ def collect_all_tags(expenses: List[dict]) -> List[Tuple[str, int]]:
     return sorted(counts.items(), key=lambda x: (-x[1], x[0]))
 
 
+# Dataclass rentang tanggal siklus gajian (mis. 25 Nov - 24 Des untuk payday_start_day=25)
 @dataclass(frozen=True)
 class PaydayCycleRange:
     month_key: str
@@ -368,6 +395,7 @@ class PaydayCycleRange:
         return f"{self.start_date.strftime('%d %b')} – {self.end_date.strftime('%d %b %Y')}"
 
 
+# Memecah string 'YYYY-MM' menjadi tuple (tahun, bulan); fallback ke tanggal hari ini jika invalid
 def parse_month_key(month_key: str, fallback: Optional[date] = None) -> Tuple[int, int]:
     ref = fallback or date.today()
     try:
@@ -380,6 +408,8 @@ def parse_month_key(month_key: str, fallback: Optional[date] = None) -> Tuple[in
     return ref.year, ref.month
 
 
+# Menggeser month_key maju/mundur sejumlah delta_months menggunakan aritmatika modular divmod()
+# Contoh: '2026-01' digeser -1 -> '2025-12' (tanpa perulangan atau fungsi rekursif)
 def shift_month_key(month_key: str, delta_months: int) -> str:
     y, m = parse_month_key(month_key)
     total = (y * 12 + (m - 1)) + delta_months
@@ -387,6 +417,7 @@ def shift_month_key(month_key: str, delta_months: int) -> str:
     return f"{new_y:04d}-{new_m + 1:02d}"
 
 
+# Menentukan label periode bulan aktif berdasarkan tanggal gajian (jika hari >= payday, masuk siklus bulan berikutnya)
 def current_cycle_month_key(payday_start_day: int = 1, today: Optional[date] = None) -> str:
     ref = today or date.today()
     day = max(1, min(28, int(payday_start_day)))
@@ -396,6 +427,7 @@ def current_cycle_month_key(payday_start_day: int = 1, today: Optional[date] = N
     return mk
 
 
+# Menghitung rentang start_date s.d. end_date dari suatu month_key dan tanggal gajian (1-28)
 def resolve_payday_cycle(month_key: str, payday_start_day: int = 1, today: Optional[date] = None) -> PaydayCycleRange:
     day = max(1, min(28, int(payday_start_day)))
     y, m = parse_month_key(month_key, fallback=today)
@@ -411,6 +443,7 @@ def resolve_payday_cycle(month_key: str, payday_start_day: int = 1, today: Optio
     return PaydayCycleRange(mk, start_d, end_d, day)
 
 
+# Mengonversi biaya langganan (mingguan/bulanan/tahunan) ke estimasi setara per bulan
 def subscription_monthly_equivalent(amount: int, cycle: str) -> int:
     c = SubscriptionCycle.from_key(cycle)
     if c == SubscriptionCycle.WEEKLY:
@@ -420,6 +453,7 @@ def subscription_monthly_equivalent(amount: int, cycle: str) -> int:
     return int(amount)
 
 
+# Mengonversi biaya langganan ke estimasi setara per tahun
 def subscription_yearly_equivalent(amount: int, cycle: str) -> int:
     c = SubscriptionCycle.from_key(cycle)
     if c == SubscriptionCycle.WEEKLY:
@@ -429,6 +463,8 @@ def subscription_yearly_equivalent(amount: int, cycle: str) -> int:
     return int(amount * 12)
 
 
+# Menghitung sisa hari menuju tanggal perpanjangan langganan berikutnya
+# Catatan: untuk siklus YEARLY saat ini masih dihitung seperti MONTHLY (berdasar renewal_day bulan ini/berikutnya)
 def subscription_days_until_renewal(renewal_day: int, cycle: str, today: Optional[date] = None) -> int:
     ref = today or date.today()
     c = SubscriptionCycle.from_key(cycle)

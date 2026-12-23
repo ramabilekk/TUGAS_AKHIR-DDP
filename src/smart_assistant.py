@@ -24,6 +24,17 @@ from src.models import (
 )
 
 
+# ==============================================================================
+# MODUL: src/smart_assistant.py
+# Deskripsi: Mesin "Asisten Keuangan Pintar" 100% offline (tanpa API Key / LLM):
+#            1. Parser bahasa alami "Isi Cepat" (regex + pencocokan kata kunci)
+#            2. Generator diagnosis kesehatan finansial (skor 0-100 & 3 tips)
+#            3. Chat tanya-jawab berbasis aturan (rule-based) dari data SQLite
+# Catatan konsep DDP: Tidak memakai fungsi rekursif; klasifikasi dan analisis
+#            menggunakan perulangan for/while, percabangan if/elif, dan regex.
+# ==============================================================================
+
+# Struktur hasil ekstraksi kalimat fitur "Isi Cepat"
 @dataclass
 class ParsedQuickExpense:
     title: str
@@ -34,6 +45,7 @@ class ParsedQuickExpense:
     note: str
 
 
+# Struktur hasil analisis kesehatan keuangan bulanan untuk kartu Wawasan Pintar
 @dataclass
 class SmartFinancialInsight:
     headline: str
@@ -44,6 +56,7 @@ class SmartFinancialInsight:
     health_score: int  # 0..100
 
 
+# Kamus kata kunci untuk menebak kategori pengeluaran secara otomatis (offline)
 _CATEGORY_KEYWORDS: Dict[ExpenseCategory, List[str]] = {
     ExpenseCategory.FOOD: [
         "makan", "minum", "kopi", "coffee", "cafe", "kafe", "sarapan", "siang", "malam",
@@ -78,6 +91,7 @@ _CATEGORY_KEYWORDS: Dict[ExpenseCategory, List[str]] = {
     ],
 }
 
+# Kamus kata kunci untuk menebak metode pembayaran secara otomatis (offline)
 _PAYMENT_KEYWORDS: Dict[PaymentMethod, List[str]] = {
     PaymentMethod.QRIS: ["qris", "gopay", "ovo", "dana", "shopeepay", "linkaja", "ewallet", "e-wallet", "scan"],
     PaymentMethod.CASH: ["tunai", "cash", "kontan", "uang pas", "dompet"],
@@ -98,10 +112,10 @@ def parse_quick_expense_text(raw_text: str, today: Optional[date] = None) -> Par
     text = raw_text.strip()
     lower = text.lower()
 
-    # 1) Extract tags
+    # 1) Ekstrak seluruh #tag acara menggunakan helper regex dari models.py
     tags = extract_tags(text)
 
-    # 2) Detect date hints
+    # 2) Deteksi petunjuk tanggal (format ISO YYYY-MM-DD, 'kemarin lusa', atau 'kemarin')
     detected_date = ref
     iso_match = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", lower)
     if iso_match:
@@ -114,7 +128,7 @@ def parse_quick_expense_text(raw_text: str, today: Optional[date] = None) -> Par
     elif "kemarin" in lower or "yesterday" in lower:
         detected_date = ref - timedelta(days=1)
 
-    # 3) Detect amount (supports 1.5jt, 1,5 juta, 25rb, 25k, 35.000, Rp 50000)
+    # 3) Deteksi nominal dengan prioritas pola regex dari yang paling spesifik (juta -> ribu -> ribuan titik -> angka)
     amount = 0
     amount_span = None
     amount_patterns = [
@@ -141,7 +155,7 @@ def parse_quick_expense_text(raw_text: str, today: Optional[date] = None) -> Par
                 amount_span = m.span()
                 break
 
-    # 4) Detect payment method
+    # 4) Deteksi metode pembayaran berdasarkan kecocokan batas kata (\b...\b)
     detected_pm = PaymentMethod.QRIS
     matched_pm_token = None
     for pm, kws in _PAYMENT_KEYWORDS.items():
@@ -153,7 +167,8 @@ def parse_quick_expense_text(raw_text: str, today: Optional[date] = None) -> Par
         if matched_pm_token:
             break
 
-    # 5) Detect category (score keyword hits)
+    # 5) Deteksi kategori dengan sistem skor (jumlah kata kunci yang cocok)
+    # Catatan: memakai 'kw in lower' (substring), sehingga kata pendek seperti 'rs'/'air'/'gas' bisa false-positive
     best_cat = ExpenseCategory.OTHER
     best_score = 0
     for cat, kws in _CATEGORY_KEYWORDS.items():
@@ -162,7 +177,7 @@ def parse_quick_expense_text(raw_text: str, today: Optional[date] = None) -> Par
             best_score = score
             best_cat = cat
 
-    # 6) Build clean title by stripping amount, tags, date words, and payment method tokens
+    # 6) Susun judul bersih dengan membuang nominal, #tag, kata tanggal, kata sambung, & token metode bayar
     cleaned_title = text
     if amount_span:
         cleaned_title = cleaned_title[: amount_span[0]] + " " + cleaned_title[amount_span[1] :]
@@ -219,7 +234,7 @@ def generate_financial_insight(
             health_score=85,
         )
 
-    # Category aggregation
+    # Agregasi total pengeluaran per kategori dan urutkan dari nominal terbesar
     cat_totals: Dict[ExpenseCategory, int] = {}
     for e in month_expenses:
         c = ExpenseCategory.from_key(e.get("category", "OTHER"))
@@ -236,7 +251,7 @@ def generate_financial_insight(
         top_cat, top_val, top_pct = None, 0, 0
         top_highlight = "Belum ada transaksi pengeluaran di periode ini."
 
-    # Check category overruns
+    # Deteksi kategori mana saja yang sudah melampaui plafon anggaran
     cat_limits = (budget or {}).get("category_budgets") or {}
     over_cats = []
     for cat, spent in sorted_cats:
@@ -244,7 +259,7 @@ def generate_financial_insight(
         if lim > 0 and spent > lim:
             over_cats.append((cat, spent - lim))
 
-    # Determine status & health score
+    # Penentuan status (AMAN/PERHATIAN/BOROS) dan skor kesehatan finansial (skala 0-100)
     ratio = insight.usage_ratio
     score = 92
     if insight.pace_status == BudgetPaceStatus.OVER:
@@ -279,7 +294,7 @@ def generate_financial_insight(
     else:
         summary += f"Rata-rata batas aman harian Anda saat ini adalah {fmt(insight.daily_safe_limit)}."
 
-    # 3 concrete actionable tips
+    # Susun maksimal 3 saran tindakan konkret berbasis kondisi pengguna (perulangan while menjamin minimal 3 tips)
     tips: List[str] = []
     if over_cats:
         c0, over_amt = over_cats[0]
@@ -351,6 +366,7 @@ def answer_finance_question(
         cat_totals[c] = cat_totals.get(c, 0) + int(e.get("amount", 0))
     sorted_cats = sorted(cat_totals.items(), key=lambda x: -x[1])
 
+    # Pencocokan intent pertanyaan berbasis kata kunci (rule-based NLP sederhana tanpa AI eksternal)
     # 1) Batas harian / safe limit
     if any(k in q for k in ("batas", "harian", "hari ini", "safe limit", "boleh belanja")):
         return (

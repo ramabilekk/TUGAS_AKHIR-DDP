@@ -17,8 +17,19 @@ from src.budget_engine import DailyBudgetInsight
 from src.models import ExpenseCategory, PaymentMethod, format_money
 
 
+# ==============================================================================
+# MODUL: src/exporters.py
+# Deskripsi: Menangani pengolahan file & laporan keluar/masuk:
+#            - Kompresi foto struk ke JPEG lalu encode/decode Base64
+#            - Ekspor & Impor transaksi CSV (UTF-8 BOM agar rapi di Excel Windows)
+#            - Ekspor laporan bulanan Excel (.xlsx) 3 sheet ber-styling (openpyxl)
+#            - Generator dokumen PDF 1.4 multi-halaman pure Python (tanpa reportlab)
+# Catatan konsep DDP: Tidak ada fungsi rekursif; pembuatan tabel, pagination
+#            PDF, dan pemrosesan baris CSV memakai perulangan for.
+# ==============================================================================
+
 # ---------------------------------------------------------------------------
-# Receipt Photo Compression & Base64 Encoding
+# Receipt Photo Compression & Base64 Encoding (Foto Struk)
 # ---------------------------------------------------------------------------
 
 def encode_receipt_image(file_bytes: bytes, max_dim: int = 900) -> str:
@@ -32,6 +43,7 @@ def encode_receipt_image(file_bytes: bytes, max_dim: int = 900) -> str:
     return base64.b64encode(out.getvalue()).decode("ascii")
 
 
+# Mendekode string Base64 kembali menjadi bytes gambar untuk ditampilkan di UI
 def decode_receipt_image(b64_str: str) -> Optional[bytes]:
     if not b64_str:
         return None
@@ -45,6 +57,7 @@ def decode_receipt_image(b64_str: str) -> Optional[bytes]:
 # CSV Exporter & Importer
 # ---------------------------------------------------------------------------
 
+# Mengekspor daftar transaksi ke CSV (memakai BOM '\ufeff' agar terbaca benar di Excel)
 def export_expenses_csv(expenses: List[dict], currency_code: str = "IDR") -> bytes:
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -72,6 +85,7 @@ def parse_csv_expenses(csv_bytes: bytes) -> Tuple[List[dict], List[str]]:
     parsed: List[dict] = []
     errors: List[str] = []
 
+    # Bangun kamus lookup agar nama kategori/metode fleksibel (kode enum, label ID, atau EN)
     cat_lookup = {}
     for c in ExpenseCategory:
         cat_lookup[c.name.lower()] = c.name
@@ -99,6 +113,7 @@ def parse_csv_expenses(csv_bytes: bytes) -> Tuple[List[dict], List[str]]:
         raw_pm = (norm.get("metode pembayaran") or norm.get("metode") or norm.get("payment_method") or "QRIS").lower()
         note = norm.get("catatan") or norm.get("note") or ""
 
+        # Ambil hanya digit angka dari kolom nominal (catatan: titik desimal ikut terhapus)
         clean_amt_str = "".join(ch for ch in raw_amt if ch.isdigit())
         if not title or not clean_amt_str:
             errors.append(f"Baris {row_idx}: judul atau nominal tidak valid.")
@@ -129,6 +144,7 @@ def parse_csv_expenses(csv_bytes: bytes) -> Tuple[List[dict], List[str]]:
 # Styled Excel (.xlsx) Exporter via openpyxl
 # ---------------------------------------------------------------------------
 
+# Membuat workbook Excel (.xlsx) 3 sheet: Ringkasan Eksekutif, Alokasi Kategori, Daftar Transaksi
 def export_monthly_excel(
     month_key: str,
     user_name: str,
@@ -266,6 +282,8 @@ def export_monthly_excel(
 # Pure-Python PDF 1.4 Report Writer (Zero External Dependencies)
 # ---------------------------------------------------------------------------
 
+# Mengamankan teks untuk operator string PDF Type1 Helvetica (escape \, (, dan ))
+# Catatan: karakter non-Latin-1 (seperti emoji atau em-dash '—') diganti menjadi '?'
 def _pdf_escape(text: str) -> str:
     # Keep printable Latin-1 / ASCII characters clean for standard Type1 Helvetica
     safe = text.encode("latin-1", errors="replace").decode("latin-1")
@@ -284,6 +302,7 @@ def export_monthly_pdf(
     page_w, page_h = 595, 842
     pages_cmds: List[List[str]] = []
 
+    # Fungsi bersarang (closure) pembantu untuk membuat halaman baru & menggambar teks/persegi PDF
     def new_page() -> Tuple[List[str], int]:
         cmds: List[str] = []
         pages_cmds.append(cmds)
@@ -372,6 +391,7 @@ def export_monthly_pdf(
         draw_text(c, 468, cur_y, "Nominal", size=8.5, bold=True, rgb=(1, 1, 1))
         return cur_y - 18
 
+    # Pindah halaman otomatis (pagination iteratif) jika sisa tinggi halaman < 60 pt
     y = draw_tx_header(cmds, y)
     for idx, e in enumerate(expenses):
         if y < 60:
@@ -388,7 +408,7 @@ def export_monthly_pdf(
         draw_text(cmds, 468, y, fmt(int(e.get("amount", 0))), size=8.5, bold=True)
         y -= 15
 
-    # Assemble PDF objects
+    # Perakitan struktur objek internal PDF 1.4 (Catalog, Pages, Font, Content Stream, dan tabel xref byte-offset)
     objects: List[bytes] = []
 
     def add_obj(body: bytes) -> int:

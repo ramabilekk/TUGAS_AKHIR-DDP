@@ -24,6 +24,17 @@ from src.models import (
 from src.ui_theme import apply_plotly_theme, get_palette, render_glass_kpi
 
 
+# ==============================================================================
+# VIEW: src/views/savings_view.py
+# Deskripsi: Halaman Dompet & Kekayaan Bersih dengan 5 tab fitur:
+#            1. Dompet utama, dompet kustom, catat pemasukan & transfer antar dompet
+#            2. Celengan Impian (Savings Goals) + riwayat setor/tarik dana
+#            3. Pelacak Langganan (ekuivalen bulanan/tahunan & hitung mundur jatuh tempo)
+#            4. Buku Utang & Piutang (tandai lunas / belum lunas)
+#            5. Grafik Tren Kekayaan Bersih (Net Worth = Aset - Liabilitas)
+# ==============================================================================
+
+# Merender halaman Dompet, Celengan Impian, Langganan, Utang/Piutang & Net Worth
 def render_savings_and_wallets(user: dict, month_key: str) -> None:
     uid = user["id"]
     theme = user.get("theme", "dark")
@@ -66,6 +77,7 @@ def render_savings_and_wallets(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 1: WALLETS, CUSTOM WALLETS & CASHFLOW (INCOME + TRANSFER)
     # ------------------------------------------------------------------
+    # Tab 1: saldo 4 dompet bawaan, pemasukan, transfer, koreksi saldo, & dompet/aset kustom
     with tab_w:
         w_cols = st.columns(4)
         for idx, pm in enumerate(PaymentMethod):
@@ -171,6 +183,7 @@ def render_savings_and_wallets(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 2: CELENGAN IMPIAN (SAVINGS GOALS)
     # ------------------------------------------------------------------
+    # Tab 2: daftar target Celengan Impian lengkap dengan progress bar, setor/tarik, & riwayat
     with tab_g:
         g_left, g_right = st.columns([1.45, 1])
         with g_left:
@@ -259,6 +272,7 @@ def render_savings_and_wallets(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 3: SUBSCRIPTION TRACKER (v3.0)
     # ------------------------------------------------------------------
+    # Tab 3: pelacak layanan langganan aktif/jeda beserta pencatatan pembayaran 1-klik
     with tab_s:
         s_left, s_right = st.columns([1.45, 1])
         with s_left:
@@ -327,6 +341,7 @@ def render_savings_and_wallets(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 4: DEBT / RECEIVABLE LEDGER
     # ------------------------------------------------------------------
+    # Tab 4: buku catatan utang (kewajiban) & piutang (dipinjam orang) yang terhubung ke Net Worth
     with tab_d:
         d_left, d_right = st.columns([1.45, 1])
         with d_left:
@@ -374,6 +389,7 @@ def render_savings_and_wallets(user: dict, month_key: str) -> None:
     # ------------------------------------------------------------------
     # TAB 5: NET WORTH TREND (v3.0)
     # ------------------------------------------------------------------
+    # Tab 5: rekam snapshot bulanan & grafik tren Aset, Liabilitas, dan Kekayaan Bersih
     with tab_nw:
         st.markdown('<div class="sp-card">', unsafe_allow_html=True)
         nc1, nc2 = st.columns([3, 1.2])

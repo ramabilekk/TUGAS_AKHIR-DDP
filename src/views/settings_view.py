@@ -8,11 +8,22 @@ from src import auth, database as db
 from src.models import CURRENCIES
 
 
+# ==============================================================================
+# VIEW: src/views/settings_view.py
+# Deskripsi: Halaman Pengaturan Akun, Personalisasi & Backup:
+#            - Form ubah profil, tema gelap/terang, mata uang, dan mode privasi
+#            - Form ubah kata sandi (memverifikasi kata sandi lama terlebih dahulu)
+#            - Ekspor cadangan penuh JSON & impor (Restore) JSON
+#            - Tombol muat Data Demo untuk eksplorasi fitur
+# ==============================================================================
+
+# Merender halaman Pengaturan & Backup data pengguna
 def render_settings(user: dict) -> None:
     uid = user["id"]
 
     st.markdown("### ⚙️ Pengaturan Akun, Personalisasi & Cadangan Data")
 
+    # Kolom kiri: Profil/personalisasi & keamanan kata sandi; Kolom kanan: Backup/Restore & Data Demo
     c1, c2 = st.columns(2)
 
     with c1:
