@@ -7,6 +7,14 @@ import streamlit as st
 from src import auth
 
 
+# ==============================================================================
+# VIEW: src/views/auth_view.py
+# Deskripsi: Halaman gerbang autentikasi lokal (tab Masuk Akun & Daftar Akun Baru).
+#            Menyimpan user_id ke session_state setelah login/registrasi sukses
+#            lalu memanggil st.rerun() agar app.py menampilkan halaman utama.
+# ==============================================================================
+
+# Merender tampilan Login & Register terpusat di tengah layar
 def render_auth_screen() -> None:
     col_l, col_c, col_r = st.columns([1, 1.55, 1])
     with col_c:
@@ -23,8 +31,10 @@ def render_auth_screen() -> None:
             unsafe_allow_html=True,
         )
 
+        # Dua tab utama: Login untuk pengguna lama, Register untuk membuat akun baru
         tab_login, tab_register = st.tabs(["🔐 Masuk Akun", "✨ Daftar Akun Baru"])
 
+        # --- Tab Masuk Akun ---
         with tab_login:
             with st.form("login_form", clear_on_submit=False):
                 username = st.text_input("Username")
@@ -39,6 +49,7 @@ def render_auth_screen() -> None:
                     else:
                         st.error(msg)
 
+        # --- Tab Daftar Akun Baru ---
         with tab_register:
             with st.form("register_form", clear_on_submit=False):
                 reg_name = st.text_input("Nama Lengkap")

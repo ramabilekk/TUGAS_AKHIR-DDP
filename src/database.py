@@ -22,14 +22,30 @@ from src.models import (
     shift_month_key,
 )
 
+# ==============================================================================
+# MODUL: src/database.py
+# Deskripsi: Lapisan persistensi database SQLite lokal (multi-pengguna).
+#            Mengelola 13 tabel (users, expenses, monthly_budgets, wallets,
+#            custom_wallets, cashflow_entries, savings_goals, savings_history,
+#            recurring_templates, subscriptions, debts, net_worth_snapshots,
+#            custom_categories), transaksi CRUD, kalkulasi Net Worth,
+#            auto-log tagihan rutin, Backup/Restore JSON, dan pengisian Data Demo.
+# Catatan konsep DDP: Tidak ada fungsi rekursif; iterasi data memakai for loop
+#            dan seluruh query memakai parameter '?' (anti SQL injection).
+# ==============================================================================
+
+# Lokasi file SQLite default di root folder proyek
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "sakupintar.db"
 
 
+# Mengembalikan path DB aktif (bisa di-override lewat env SAKUPINTAR_DB_PATH saat unit test)
 def get_db_path() -> Path:
     env_path = os.environ.get("SAKUPINTAR_DB_PATH")
     return Path(env_path) if env_path else DEFAULT_DB_PATH
 
 
+# Context manager koneksi SQLite: otomatis mengaktifkan Foreign Key, commit saat sukses,
+# rollback jika terjadi error, dan selalu menutup koneksi di blok finally
 @contextmanager
 def get_conn() -> Iterator[sqlite3.Connection]:
     conn = sqlite3.connect(str(get_db_path()), check_same_thread=False)
@@ -227,14 +243,16 @@ def init_db() -> None:
         )
 
 
+# Mengembalikan timestamp waktu saat ini dalam format ISO-8601 (hingga detik)
 def _now_iso() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------------------
-# Users & Preferences
+# Users & Preferences (Manajemen Akun & Preferensi Pengguna)
 # ---------------------------------------------------------------------------
 
+# Membuat pengguna baru sekaligus menginisialisasi 4 dompet default bersaldo 0
 def create_user(
     username: str,
     full_name: str,
@@ -264,18 +282,24 @@ def create_user(
     return get_user_by_id(int(user_id))  # type: ignore[return-value]
 
 
+# Mencari satu record pengguna berdasarkan username
 def get_user_by_username(username: str) -> Optional[dict]:
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
         return dict(row) if row else None
 
 
+# Mencari satu record pengguna berdasarkan ID primer
 def get_user_by_id(user_id: int) -> Optional[dict]:
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         return dict(row) if row else None
 
 
+# Memperbarui preferensi pengguna menggunakan whitelist kolom agar aman
+# CATATAN BUG: Daftar 'allowed' di bawah menggunakan huruf kapital (mis. 'Theme', 'Currency'),
+# sedangkan pemanggil di app.py / budget_view.py / settings_view.py mengirim huruf kecil
+# (mis. theme=..., currency=...). Akibatnya dict 'updates' selalu kosong & perubahan tidak tersimpan!
 def update_user_preferences(user_id: int, **kwargs: Any) -> dict:
     allowed = {
         "Full_Name",
@@ -308,6 +332,8 @@ def update_user_password(user_id: int, password_hash: str, password_salt: str) -
 # Expenses
 # ---------------------------------------------------------------------------
 
+# Menambah transaksi pengeluaran baru; jika deduct_wallet=True maka saldo dompet ikut dipotong
+# memakai pola UPSERT (INSERT ... ON CONFLICT DO UPDATE) dan dijaga minimal 0 dengan MAX(0, ...)
 def add_expense(
     user_id: int,
     title: str,
@@ -358,6 +384,8 @@ def add_expense(
         return int(cur.lastrowid)
 
 
+# Mengubah detail transaksi pengeluaran; jika receipt_b64=None foto struk lama dipertahankan
+# Catatan: fungsi ini belum menyesuaikan selisih saldo dompet saat nominal/metode diubah
 def update_expense(
     user_id: int,
     expense_id: int,
@@ -418,6 +446,7 @@ def update_expense(
             )
 
 
+# Menghapus transaksi; jika refund_wallet=True maka nominal dikembalikan ke saldo dompet terkait
 def delete_expense(user_id: int, expense_id: int, refund_wallet: bool = False) -> None:
     with get_conn() as conn:
         if refund_wallet:
@@ -433,6 +462,7 @@ def delete_expense(user_id: int, expense_id: int, refund_wallet: bool = False) -
         conn.execute("DELETE FROM expenses WHERE id = ? AND user_id = ?", (expense_id, user_id))
 
 
+# Mengambil seluruh transaksi milik pengguna, diurutkan dari tanggal & ID terbaru
 def list_expenses(user_id: int) -> List[dict]:
     with get_conn() as conn:
         rows = conn.execute(
@@ -442,6 +472,7 @@ def list_expenses(user_id: int) -> List[dict]:
         return [dict(r) for r in rows]
 
 
+# Mengambil transaksi dalam rentang siklus gajian tertentu (mis. 25 Nov - 24 Des)
 def list_expenses_in_cycle(user_id: int, month_key: str, payday_start_day: int = 1) -> List[dict]:
     cycle = resolve_payday_cycle(month_key, payday_start_day)
     with get_conn() as conn:
@@ -525,6 +556,8 @@ def list_budgets(user_id: int) -> List[dict]:
         return out
 
 
+# Menyimpan atau memperbarui anggaran bulanan (UPSERT berdasarkan pasangan unik user_id + month_key)
+# Peta plafon per kategori disimpan sebagai JSON string di kolom category_budgets_json
 def upsert_budget(
     user_id: int,
     month_key: str,
@@ -640,6 +673,7 @@ def delete_custom_wallet(user_id: int, wallet_id: int) -> None:
         conn.execute("DELETE FROM custom_wallets WHERE id = ? AND user_id = ?", (wallet_id, user_id))
 
 
+# Mencatat pemasukan baru ke cashflow_entries dan langsung menambah saldo dompet tujuan
 def record_income(
     user_id: int,
     title: str,
@@ -673,6 +707,7 @@ def record_income(
         return int(cur.lastrowid)
 
 
+# Mencatat transfer antar dompet: membuat log TRANSFER lalu mengurangi dompet asal & menambah tujuan
 def record_transfer(
     user_id: int,
     source_wallet: str,
@@ -770,6 +805,7 @@ def add_savings_goal(
         return goal_id
 
 
+# Menambah atau menarik dana dari Celengan Impian sekaligus mencatat riwayat di savings_history
 def mutate_savings_goal(user_id: int, goal_id: int, amount: int, is_deposit: bool, note: str = "") -> None:
     amt = max(1, int(amount))
     now = _now_iso()
@@ -892,6 +928,7 @@ def run_auto_log_recurring_bills(user_id: int, today: Optional[date] = None) -> 
     month_key = f"{ref.year:04d}-{ref.month:02d}"
     logged_titles: List[str] = []
     templates = list_recurring_templates(user_id)
+    # Iterasi setiap template tagihan rutin; lewati yang nonaktif atau sudah dicatat bulan ini
     for tpl in templates:
         if not tpl.get("auto_log"):
             continue
@@ -1032,6 +1069,9 @@ def delete_debt(user_id: int, debt_id: int) -> None:
 # Net Worth Snapshots (v3.0)
 # ---------------------------------------------------------------------------
 
+# Menghitung ringkasan Kekayaan Bersih (Net Worth) secara real-time:
+# Total Aset = (Dompet Utama + Dompet Kustom) + Celengan Impian + Piutang Belum Lunas
+# Net Worth  = Total Aset - Utang Belum Lunas
 def compute_current_net_worth(user_id: int) -> Dict[str, int]:
     wallets = get_wallet_balances(user_id)
     custom_wallets = list_custom_wallets(user_id)
@@ -1055,6 +1095,7 @@ def compute_current_net_worth(user_id: int) -> Dict[str, int]:
     }
 
 
+# Menyimpan potret (snapshot) kekayaan bersih per bulan agar dapat digambarkan sebagai grafik tren
 def record_net_worth_snapshot(user_id: int, month_key: Optional[str] = None) -> Dict[str, int]:
     mk = month_key or date.today().strftime("%Y-%m")
     summary = compute_current_net_worth(user_id)
@@ -1088,6 +1129,7 @@ def list_net_worth_snapshots(user_id: int) -> List[dict]:
 # Backup, Restore & Demo Seeding
 # ---------------------------------------------------------------------------
 
+# Mengekspor seluruh data milik satu akun menjadi string JSON terformat rapi
 def export_user_backup_json(user_id: int) -> str:
     payload = {
         "app": "SakuPintar-Streamlit",
@@ -1108,6 +1150,9 @@ def export_user_backup_json(user_id: int) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
+# Memulihkan data akun dari string JSON (menghapus data lama user terlebih dahulu)
+# Catatan bug: cashflow, net_worth_snapshots historis, custom_categories, savings_history,
+# dan last_logged_month belum ikut diimpor kembali meski sudah dihapus dan diekspor.
 def restore_user_backup_json(user_id: int, raw_json: str) -> Dict[str, int]:
     data = json.loads(raw_json)
     counts = {"expenses": 0, "budgets": 0, "savings_goals": 0, "subscriptions": 0, "debts": 0}

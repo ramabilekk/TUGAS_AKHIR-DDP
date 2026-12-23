@@ -19,12 +19,25 @@ from src.models import (
 )
 
 
+# ==============================================================================
+# MODUL: src/budget_engine.py
+# Deskripsi: Mesin perhitungan anggaran otomatis bulanan:
+#            - Strategi 50/30/20, 60/10/30, Adaptif (65% riwayat + 35% baseline), Kustom
+#            - Rollover sisa anggaran positif dari bulan sebelumnya
+#            - Kalkulasi Batas Aman Pengeluaran Harian & status (SAFE/CAUTION/OVER)
+# Catatan konsep DDP: Pembagian plafon ke tiap kategori dilakukan secara ITERATIF
+#            (perulangan for dengan penyerapan sisa pembulatan pada elemen terakhir),
+#            BUKAN dengan rekursi.
+# ==============================================================================
+
+# Enum status kecepatan pemakaian anggaran
 class BudgetPaceStatus(Enum):
     SAFE = "SAFE"
     CAUTION = "CAUTION"
     OVER = "OVER"
 
 
+# Hasil ringkasan perhitungan anggaran harian yang dipakai Dashboard, Asisten, dan Ekspor
 @dataclass(frozen=True)
 class DailyBudgetInsight:
     total_budget: int
@@ -38,6 +51,7 @@ class DailyBudgetInsight:
     pace_status: BudgetPaceStatus
     rollover_amount: int = 0
 
+    # Properti rasio pemakaian anggaran (mis. 0.85 berarti 85% terpakai)
     @property
     def usage_ratio(self) -> float:
         if self.total_budget <= 0:
@@ -45,6 +59,7 @@ class DailyBudgetInsight:
         return self.total_spent / float(self.total_budget)
 
 
+# Membulatkan nominal ke kelipatan unit terdekat (mis. Rp 10.000) agar plafon rapi
 def _round_to_unit(value: float, unit: int) -> int:
     if value <= 0:
         return 0
@@ -52,6 +67,8 @@ def _round_to_unit(value: float, unit: int) -> int:
     return int(round(value / safe_unit) * safe_unit)
 
 
+# Membagi total dana (pool) ke daftar kategori secara iteratif (for loop)
+# Kategori terakhir otomatis menyerap selisih pembulatan agar total persis sama dengan pool
 def _allocate_group(
     pool: int,
     categories: List[ExpenseCategory],
@@ -82,20 +99,24 @@ def compose_budget(
     rounding_unit: int = 10_000,
 ) -> dict:
     """Compose a complete monthly budget with category limits using SakuPintar's algorithm."""
+    # Pastikan input pendapatan & persentase berada di rentang valid (0-100)
     income = max(0, int(monthly_income))
     needs_pct = max(0, min(100, strategy.needs_percent if custom_needs_percent is None else int(custom_needs_percent)))
     wants_pct = max(0, min(100 - needs_pct, strategy.wants_percent if custom_wants_percent is None else int(custom_wants_percent)))
     savings_pct = max(0, min(100, (100 - needs_pct - wants_pct) if custom_savings_percent is None else int(custom_savings_percent)))
 
+    # Jika jumlah ketiga persen bukan 100%, kembalikan ke rasio default strategi
     if needs_pct + wants_pct + savings_pct != 100:
         needs_pct = strategy.needs_percent
         wants_pct = strategy.wants_percent
         savings_pct = 100 - needs_pct - wants_pct
 
+    # Sisihkan target tabungan terlebih dahulu; sisanya menjadi dana belanja (spendable_pool)
     safe_unit = max(1, int(rounding_unit))
     savings_target = min(income, _round_to_unit((income * savings_pct) / 100.0, safe_unit))
     spendable_pool = max(0, income - savings_target)
 
+    # Pilih algoritma alokasi: adaptif berbasis riwayat atau proporsional standar
     hist = historical_expenses or []
     if strategy == BudgetStrategy.ADAPTIVE_HISTORY and hist:
         category_budgets = _compose_adaptive_map(spendable_pool, hist, safe_unit)
@@ -114,6 +135,7 @@ def compose_budget(
     }
 
 
+# Membagi dana belanja ke grup Kebutuhan (NEEDS) dan Gaya Hidup (WANTS) lalu ke tiap kategori
 def _compose_proportional_map(
     spendable_pool: int,
     needs_percent: int,
@@ -148,18 +170,21 @@ def _compose_adaptive_map(
     if spendable_pool <= 0:
         return {c.name: 0 for c in ExpenseCategory}
 
+    # Hitung rasio riwayat aktual per kategori (pakai dict accumulator)
     total_hist = float(max(1, sum(int(e.get("amount", 0)) for e in historical_expenses)))
     by_cat: Dict[ExpenseCategory, float] = {c: 0.0 for c in ExpenseCategory}
     for exp in historical_expenses:
         cat = ExpenseCategory.from_key(exp.get("category", "OTHER"))
         by_cat[cat] += float(exp.get("amount", 0))
 
+    # Gabungkan 65% bobot pola belanja aktual + 35% bobot baseline seimbang
     raw_weights: Dict[ExpenseCategory, float] = {}
     for cat in ExpenseCategory:
         hist_ratio = by_cat[cat] / total_hist
         baseline = cat.default_weight * (0.625 if cat.group == BudgetGroup.NEEDS else 0.375)
         raw_weights[cat] = (hist_ratio * 0.65) + (baseline * 0.35)
 
+    # Normalisasi bobot agar berjumlah 1.0, lalu bagikan dengan serapan sisa pada kategori terakhir
     weight_sum = max(0.0001, sum(raw_weights.values()))
     cats = list(ExpenseCategory)
     result: Dict[str, int] = {}
@@ -188,6 +213,7 @@ def calculate_rollover_amount(
     return max(0, prev_alloc - prev_spent)
 
 
+# Menghitung metrik kesehatan harian: total anggaran (+rollover), sisa, batas aman harian, dan status
 def calculate_daily_insight(
     budget: Optional[dict],
     month_expenses: List[dict],
@@ -210,10 +236,12 @@ def calculate_daily_insight(
     today_iso = ref.isoformat()
     today_spent = sum(int(e.get("amount", 0)) for e in month_expenses if e.get("expense_date") == today_iso)
 
+    # Batas aman harian dihitung dari sisa anggaran di AWAL hari ini dibagi sisa hari siklus
     remaining_start_of_day = max(0, total_budget - (total_spent - today_spent))
     daily_safe_limit = (remaining_start_of_day // days_remaining) if (days_remaining > 0 and total_budget > 0) else 0
     today_remaining = daily_safe_limit - today_spent
 
+    # Klasifikasi status anggaran: OVER (melebihi total), CAUTION (>=85% atau lewat batas harian), SAFE
     ratio = (total_spent / float(total_budget)) if total_budget > 0 else 0.0
     if total_budget <= 0:
         status = BudgetPaceStatus.SAFE
@@ -238,5 +266,6 @@ def calculate_daily_insight(
     )
 
 
+# Helper pembungkus untuk mendapatkan month_key 1 bulan sebelumnya
 def previous_month_key(month_key: str) -> str:
     return shift_month_key(month_key, -1)
