@@ -1,4 +1,4 @@
-"""Clean Light & Dark UI theme inspired by the CUBIC dashboard palette."""
+"""Clean Light & Dark UI theme"""
 
 from __future__ import annotations
 
